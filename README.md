@@ -19,4 +19,19 @@
 - [Julia Programming for Operations Research — codes](https://github.com/chkwon/jpor_codes) — 《Julia Programming for Operations Research》配套代码。
 - [Operations-Research-Theory](https://github.com/tanmoyie/Operations-Research-Theory) — 运筹学课程笔记及 Python 优化问题示例，包括旅行商和最小生成树等。
 
+## 代码仓库（myRepos）
+
+已按近 90 天提交活跃度收录 10 个活跃的 OR 代码仓库源码快照（2026-12-25 抓取），排名口径、许可证与提交数见 [myRepos/README.md](myRepos/README.md)：
+
+- [HiGHS](myRepos/HiGHS) — LP / MIP 高性能求解器
+- [xquad](myRepos/xquad) — 二次优化（QUBO / Ising）工具链
+- [OR-Tools](myRepos/or-tools) — 运筹优化套件（LP/MIP、CP-SAT、路径、调度）
+- [SCIP](myRepos/scip) — 混合整数与约束整数规划求解器
+- [Pyomo](myRepos/pyomo) — Python 代数优化建模语言
+- [Cbc](myRepos/Cbc) — 分支割平面 MIP 求解器
+- [cuopt](myRepos/cuopt) — GPU 加速决策优化
+- [Gecode](myRepos/gecode) — 约束规划工具包
+- [Timefold Solver](myRepos/timefold-solver) — Java/Kotlin 规划与调度求解器
+- [Optimization.jl](myRepos/Optimization.jl) — Julia 数学优化建模与求解接口
+
 欢迎通过 Pull Request 补充其他高质量的运筹学项目，并注明项目用途、主要语言及许可证信息。
