@@ -1,0 +1,1502 @@
+# Copyright 2010-2025 Google LLC
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+load("@rules_java//java:java_binary.bzl", "java_binary")
+load("@rules_python//python:py_binary.bzl", "py_binary")
+load("@rules_python//python:py_test.bzl", "py_test")
+load("//bazel:or_cc_rules.bzl", "or_cc_test")
+load("//bazel:run_binary_test.bzl", "run_binary_test")
+
+py_test(
+    name = "3_jugs_mip",
+    srcs = ["3_jugs_mip.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_cbc",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "3_jugs_regular",
+    srcs = ["3_jugs_regular.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "a_round_of_golf",
+    srcs = ["a_round_of_golf.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "all_interval",
+    srcs = ["all_interval.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "alldifferent_except_0",
+    srcs = ["alldifferent_except_0.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "alphametic",
+    srcs = ["alphametic.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "assignment",
+    srcs = ["assignment.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "assignment6_mip",
+    srcs = ["assignment6_mip.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_cbc",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_binary(
+    name = "bacp",
+    srcs = ["bacp.py"],
+    data = ["bacp.txt"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "blending",
+    srcs = ["blending.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_cbc",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "broken_weights",
+    srcs = ["broken_weights.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "bus_schedule",
+    srcs = ["bus_schedule.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "car",
+    srcs = ["car.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "circuit",
+    srcs = ["circuit.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "coins3",
+    srcs = ["coins3.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "coins_grid",
+    srcs = ["coins_grid.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "coins_grid_mip",
+    srcs = ["coins_grid_mip.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_cbc",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "coloring_ip",
+    srcs = ["coloring_ip.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_cbc",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "combinatorial_auction2",
+    srcs = ["combinatorial_auction2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "contiguity_regular",
+    srcs = ["contiguity_regular.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "costas_array",
+    srcs = ["costas_array.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "covering_opl",
+    srcs = ["covering_opl.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "crew",
+    srcs = ["crew.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "crossword2",
+    srcs = ["crossword2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "crypta",
+    srcs = ["crypta.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "crypto",
+    srcs = ["crypto.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "curious_set_of_integers",
+    srcs = ["curious_set_of_integers.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "debruijn_binary",
+    srcs = ["debruijn_binary.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "diet1",
+    srcs = ["diet1.py"],
+    deps = ["//ortools/sat/python:cp_model"],
+)
+
+py_test(
+    name = "diet1_b",
+    srcs = ["diet1_b.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "diet1_mip",
+    srcs = ["diet1_mip.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_cbc",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "discrete_tomography",
+    srcs = ["discrete_tomography.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "divisible_by_9_through_1",
+    srcs = ["divisible_by_9_through_1.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "dudeney",
+    srcs = ["dudeney.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "einav_puzzle",
+    srcs = ["einav_puzzle.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "einav_puzzle2",
+    srcs = ["einav_puzzle2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "eq10",
+    srcs = ["eq10.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "eq20",
+    srcs = ["eq20.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "fill_a_pix",
+    srcs = ["fill_a_pix.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "furniture_moving",
+    srcs = ["furniture_moving.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "futoshiki",
+    srcs = ["futoshiki.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "game_theory_taha",
+    srcs = ["game_theory_taha.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_cbc",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "grocery",
+    srcs = ["grocery.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "hidato",
+    srcs = ["hidato.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+or_cc_test(
+    name = "issue4269",
+    srcs = ["issue4269.cc"],
+    deps = [
+        "//ortools/sat:cp_model",
+        "//ortools/sat:cp_model_cc_proto",
+        "//ortools/sat:sat_parameters_cc_proto",
+        "//ortools/util:sorted_interval_list",
+    ],
+)
+
+py_test(
+    name = "just_forgotten",
+    srcs = ["just_forgotten.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "kakuro",
+    srcs = ["kakuro.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "kenken2",
+    srcs = ["kenken2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "killer_sudoku",
+    srcs = ["killer_sudoku.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "knapsack_cp",
+    srcs = ["knapsack_cp.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "knapsack_mip",
+    srcs = ["knapsack_mip.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_cbc",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "labeled_dice",
+    srcs = ["labeled_dice.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "langford",
+    srcs = ["langford.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "least_diff",
+    srcs = ["least_diff.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "least_square",
+    srcs = ["least_square.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_cbc",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "lectures",
+    srcs = ["lectures.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "magic_sequence_sat",
+    srcs = ["magic_sequence_sat.py"],
+    tags = ["oss:no_ci"],  # Disabled on OSS CI: too long (41.2s)
+    deps = ["//ortools/sat/python:cp_model"],
+)
+
+py_test(
+    name = "magic_square",
+    srcs = ["magic_square.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "magic_square_and_cards",
+    srcs = ["magic_square_and_cards.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "magic_square_mip",
+    srcs = ["magic_square_mip.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_cbc",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "map",
+    srcs = ["map.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "marathon2",
+    srcs = ["marathon2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "max_flow_taha",
+    srcs = ["max_flow_taha.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "max_flow_winston1",
+    srcs = ["max_flow_winston1.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "minesweeper",
+    srcs = ["minesweeper.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "mr_smith",
+    srcs = ["mr_smith.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "nonogram_default_search",
+    srcs = ["nonogram_default_search.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "nonogram_regular",
+    srcs = ["nonogram_regular.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "nonogram_table",
+    srcs = ["nonogram_table.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "nonogram_table2",
+    srcs = ["nonogram_table2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_binary(
+    name = "nontransitive_dice",
+    srcs = ["nontransitive_dice.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "nqueens",
+    srcs = ["nqueens.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "nqueens2",
+    srcs = ["nqueens2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "nqueens3",
+    srcs = ["nqueens3.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "nurse_rostering",
+    srcs = ["nurse_rostering.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "nurses_cp",
+    srcs = ["nurses_cp.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "olympic",
+    srcs = ["olympic.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "organize_day",
+    srcs = ["organize_day.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "p_median",
+    srcs = ["p_median.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "pandigital_numbers",
+    srcs = ["pandigital_numbers.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "permutation_flow_shop",
+    srcs = ["permutation_flow_shop.py"],
+    tags = ["oss:no_ci"],  # Disabled on OSS CI: too long (61.6s)
+    deps = [
+        "//ortools/sat/python:cp_model",
+        "@pip_deps//absl_py",
+        "@pip_deps//numpy",
+    ],
+)
+
+py_test(
+    name = "photo_problem",
+    srcs = ["photo_problem.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "place_number_puzzle",
+    srcs = ["place_number_puzzle.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "post_office_problem2",
+    srcs = ["post_office_problem2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "production",
+    srcs = ["production.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_glop",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "project_scheduling_sat",
+    srcs = ["project_scheduling_sat.py"],
+    deps = ["//ortools/sat/python:cp_model"],
+)
+
+py_test(
+    name = "pyls_api",
+    srcs = ["pyls_api.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "quasigroup_completion",
+    srcs = ["quasigroup_completion.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "regular",
+    srcs = ["regular.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "regular_table",
+    srcs = ["regular_table.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "regular_table2",
+    srcs = ["regular_table2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "rogo2",
+    srcs = ["rogo2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "rostering_with_travel",
+    srcs = ["rostering_with_travel.py"],
+    deps = ["//ortools/sat/python:cp_model"],
+)
+
+py_test(
+    name = "safe_cracking",
+    srcs = ["safe_cracking.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "scheduling_speakers",
+    srcs = ["scheduling_speakers.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "scheduling_with_transitions_sat",
+    srcs = ["scheduling_with_transitions_sat.py"],
+    deps = ["//ortools/sat/python:cp_model"],
+)
+
+py_test(
+    name = "school_scheduling_sat",
+    srcs = ["school_scheduling_sat.py"],
+    deps = ["//ortools/sat/python:cp_model"],
+)
+
+py_binary(
+    name = "secret_santa",
+    srcs = ["secret_santa.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "secret_santa2",
+    srcs = ["secret_santa2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "send_more_money_any_base",
+    srcs = ["send_more_money_any_base.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "send_most_money",
+    srcs = ["send_most_money.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "seseman",
+    srcs = ["seseman.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "seseman_b",
+    srcs = ["seseman_b.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "set_covering",
+    srcs = ["set_covering.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "set_covering2",
+    srcs = ["set_covering2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "set_covering3",
+    srcs = ["set_covering3.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "set_covering4",
+    srcs = ["set_covering4.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "set_covering_deployment",
+    srcs = ["set_covering_deployment.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "set_covering_skiena",
+    srcs = ["set_covering_skiena.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "set_partition",
+    srcs = ["set_partition.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "sicherman_dice",
+    srcs = ["sicherman_dice.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "ski_assignment",
+    srcs = ["ski_assignment.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "slitherlink",
+    srcs = ["slitherlink.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "sports_schedule_sat",
+    srcs = ["sports_schedule_sat.py"],
+    deps = ["//ortools/sat/python:cp_model"],
+)
+
+py_test(
+    name = "stable_marriage",
+    srcs = ["stable_marriage.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "stable_marriage_sat",
+    srcs = ["stable_marriage_sat.py"],
+    deps = ["//ortools/sat/python:cp_model"],
+)
+
+py_binary(
+    name = "steel",
+    srcs = ["steel.py"],
+    data = ["steel.txt"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_binary(
+    name = "steel_lns",
+    srcs = ["steel_lns.py"],
+    data = ["steel.txt"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "stigler_contrib",
+    srcs = ["stigler_contrib.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_cbc",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "strimko2",
+    srcs = ["strimko2.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "subset_sum",
+    srcs = ["subset_sum.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "survo_puzzle",
+    srcs = ["survo_puzzle.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "toNum",
+    srcs = ["toNum.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "traffic_lights",
+    srcs = ["traffic_lights.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "vendor_scheduling",
+    srcs = ["vendor_scheduling.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "volsay",
+    srcs = ["volsay.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_clp",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "volsay2",
+    srcs = ["volsay2.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_clp",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "volsay3",
+    srcs = ["volsay3.py"],
+    deps = [
+        "//ortools/linear_solver:linear_solver_clp",
+        "//ortools/linear_solver/python:pywraplp",
+    ],
+)
+
+py_test(
+    name = "wedding_optimal_chart",
+    srcs = ["wedding_optimal_chart.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "who_killed_agatha",
+    srcs = ["who_killed_agatha.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_binary(
+    name = "word_square",
+    srcs = ["word_square.py"],
+    data = ["words_list.txt"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "xkcd",
+    srcs = ["xkcd.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+py_test(
+    name = "young_tableaux",
+    srcs = ["young_tableaux.py"],
+    deps = ["//ortools/constraint_solver/python:constraint_solver_py"],
+)
+
+# Java examples.
+
+java_binary(
+    name = "AllDifferentExcept0_java",
+    srcs = ["AllDifferentExcept0.java"],
+    main_class = "com.google.ortools.contrib.AllDifferentExcept0",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "AllDifferentExcept0_java_test",
+    binary = ":AllDifferentExcept0_java",
+)
+
+java_binary(
+    name = "AllInterval_java",
+    srcs = ["AllInterval.java"],
+    main_class = "com.google.ortools.contrib.AllInterval",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "AllInterval_java_test",
+    binary = ":AllInterval_java",
+)
+
+java_binary(
+    name = "Circuit_java",
+    srcs = ["Circuit.java"],
+    main_class = "com.google.ortools.contrib.Circuit",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "Circuit_java_test",
+    binary = ":Circuit_java",
+)
+
+java_binary(
+    name = "CoinsGrid_java",
+    srcs = ["CoinsGrid.java"],
+    main_class = "com.google.ortools.contrib.CoinsGrid",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "CoinsGrid_java_test",
+    binary = ":CoinsGrid_java",
+)
+
+java_binary(
+    name = "CoinsGridMIP_java",
+    srcs = ["CoinsGridMIP.java"],
+    main_class = "com.google.ortools.contrib.CoinsGridMIP",
+    deps = [
+        "//ortools/java/com/google/ortools:Loader",
+        "//ortools/linear_solver:enabled_solvers",  # buildcleaner: keep
+        "//ortools/linear_solver/java:linearsolver",
+    ],
+)
+
+run_binary_test(
+    name = "CoinsGridMIP_java_test",
+    binary = ":CoinsGridMIP_java",
+)
+
+java_binary(
+    name = "ColoringMIP_java",
+    srcs = ["ColoringMIP.java"],
+    main_class = "com.google.ortools.contrib.ColoringMIP",
+    deps = [
+        "//ortools/java/com/google/ortools:Loader",
+        "//ortools/linear_solver:enabled_solvers",  # buildcleaner: keep
+        "//ortools/linear_solver/java:linearsolver",
+    ],
+)
+
+run_binary_test(
+    name = "ColoringMIP_java_test",
+    binary = ":ColoringMIP_java",
+)
+
+java_binary(
+    name = "CoveringOpl_java",
+    srcs = ["CoveringOpl.java"],
+    main_class = "com.google.ortools.contrib.CoveringOpl",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "CoveringOpl_java_test",
+    binary = ":CoveringOpl_java",
+)
+
+java_binary(
+    name = "Crossword_java",
+    srcs = ["Crossword.java"],
+    main_class = "com.google.ortools.contrib.Crossword",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "Crossword_java_test",
+    binary = ":Crossword_java",
+)
+
+java_binary(
+    name = "DeBruijn_java",
+    srcs = ["DeBruijn.java"],
+    main_class = "com.google.ortools.contrib.DeBruijn",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "DeBruijn_java_test",
+    binary = ":DeBruijn_java",
+)
+
+java_binary(
+    name = "Diet_java",
+    srcs = ["Diet.java"],
+    main_class = "com.google.ortools.contrib.Diet",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "Diet_java_test",
+    binary = ":Diet_java",
+)
+
+java_binary(
+    name = "DietMIP_java",
+    srcs = ["DietMIP.java"],
+    main_class = "com.google.ortools.contrib.DietMIP",
+    deps = [
+        "//ortools/java/com/google/ortools:Loader",
+        "//ortools/linear_solver:enabled_solvers",  # buildcleaner: keep
+        "//ortools/linear_solver/java:linearsolver",
+    ],
+)
+
+run_binary_test(
+    name = "DietMIP_java_test",
+    binary = ":DietMIP_java",
+)
+
+java_binary(
+    name = "DivisibleBy9Through1_java",
+    srcs = ["DivisibleBy9Through1.java"],
+    main_class = "com.google.ortools.contrib.DivisibleBy9Through1",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "DivisibleBy9Through1_java_test",
+    binary = ":DivisibleBy9Through1_java",
+)
+
+java_binary(
+    name = "KnapsackMIP_java",
+    srcs = ["KnapsackMIP.java"],
+    main_class = "com.google.ortools.contrib.KnapsackMIP",
+    deps = [
+        "//ortools/java/com/google/ortools:Loader",
+        "//ortools/linear_solver:linear_solver_cbc",  # buildcleaner: keep
+        "//ortools/linear_solver/java:linearsolver",
+    ],
+)
+
+run_binary_test(
+    name = "KnapsackMIP_java_test",
+    binary = ":KnapsackMIP_java",
+)
+
+java_binary(
+    name = "LeastDiff_java",
+    srcs = ["LeastDiff.java"],
+    main_class = "com.google.ortools.contrib.LeastDiff",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "LeastDiff_java_test",
+    binary = ":LeastDiff_java",
+)
+
+java_binary(
+    name = "MagicSquare_java",
+    srcs = ["MagicSquare.java"],
+    main_class = "com.google.ortools.contrib.MagicSquare",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "MagicSquare_java_test",
+    binary = ":MagicSquare_java",
+)
+
+java_binary(
+    name = "Map_java",
+    srcs = ["Map.java"],
+    main_class = "com.google.ortools.contrib.Map",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "Map_java_test",
+    binary = ":Map_java",
+)
+
+java_binary(
+    name = "Map2_java",
+    srcs = ["Map2.java"],
+    main_class = "com.google.ortools.contrib.Map2",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "Map2_java_test",
+    binary = ":Map2_java",
+)
+
+java_binary(
+    name = "Minesweeper_java",
+    srcs = ["Minesweeper.java"],
+    main_class = "com.google.ortools.contrib.Minesweeper",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "Minesweeper_java_test",
+    binary = ":Minesweeper_java",
+)
+
+java_binary(
+    name = "MultiThreadTest_java",
+    srcs = ["MultiThreadTest.java"],
+    main_class = "com.google.ortools.contrib.MultiThreadTest",
+    deps = [
+        "//ortools/java/com/google/ortools:Loader",
+        "//ortools/linear_solver:linear_solver_cbc",  # buildcleaner: keep
+        "//ortools/linear_solver/java:linearsolver",
+    ],
+)
+
+run_binary_test(
+    name = "MultiThreadTest_java_test",
+    binary = ":MultiThreadTest_java",
+)
+
+java_binary(
+    name = "NQueens_java",
+    srcs = ["NQueens.java"],
+    main_class = "com.google.ortools.contrib.NQueens",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "NQueens_java_test",
+    binary = ":NQueens_java",
+)
+
+java_binary(
+    name = "NQueens2_java",
+    srcs = ["NQueens2.java"],
+    main_class = "com.google.ortools.contrib.NQueens2",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "NQueens2_java_test",
+    binary = ":NQueens2_java",
+)
+
+java_binary(
+    name = "QuasigroupCompletion_java",
+    srcs = ["QuasigroupCompletion.java"],
+    main_class = "com.google.ortools.contrib.QuasigroupCompletion",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "QuasigroupCompletion_java_test",
+    binary = ":QuasigroupCompletion_java",
+)
+
+java_binary(
+    name = "SendMoreMoney_java",
+    srcs = ["SendMoreMoney.java"],
+    main_class = "com.google.ortools.contrib.SendMoreMoney",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "SendMoreMoney_java_test",
+    binary = ":SendMoreMoney_java",
+)
+
+java_binary(
+    name = "SendMoreMoney2_java",
+    srcs = ["SendMoreMoney2.java"],
+    main_class = "com.google.ortools.contrib.SendMoreMoney2",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "SendMoreMoney2_java_test",
+    binary = ":SendMoreMoney2_java",
+)
+
+java_binary(
+    name = "SendMostMoney_java",
+    srcs = ["SendMostMoney.java"],
+    main_class = "com.google.ortools.contrib.SendMostMoney",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "SendMostMoney_java_test",
+    binary = ":SendMostMoney_java",
+)
+
+java_binary(
+    name = "Seseman_java",
+    srcs = ["Seseman.java"],
+    main_class = "com.google.ortools.contrib.Seseman",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "Seseman_java_test",
+    binary = ":Seseman_java",
+)
+
+java_binary(
+    name = "SetCovering_java",
+    srcs = ["SetCovering.java"],
+    main_class = "com.google.ortools.contrib.SetCovering",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "SetCovering_java_test",
+    binary = ":SetCovering_java",
+)
+
+java_binary(
+    name = "SetCovering2_java",
+    srcs = ["SetCovering2.java"],
+    main_class = "com.google.ortools.contrib.SetCovering2",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "SetCovering2_java_test",
+    binary = ":SetCovering2_java",
+)
+
+java_binary(
+    name = "SetCovering3_java",
+    srcs = ["SetCovering3.java"],
+    main_class = "com.google.ortools.contrib.SetCovering3",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "SetCovering3_java_test",
+    binary = ":SetCovering3_java",
+)
+
+java_binary(
+    name = "SetCovering4_java",
+    srcs = ["SetCovering4.java"],
+    main_class = "com.google.ortools.contrib.SetCovering4",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "SetCovering4_java_test",
+    binary = ":SetCovering4_java",
+)
+
+java_binary(
+    name = "SetCoveringDeployment_java",
+    srcs = ["SetCoveringDeployment.java"],
+    main_class = "com.google.ortools.contrib.SetCoveringDeployment",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "SetCoveringDeployment_java_test",
+    binary = ":SetCoveringDeployment_java",
+)
+
+java_binary(
+    name = "SimpleRoutingTest_java",
+    srcs = ["SimpleRoutingTest.java"],
+    main_class = "com.google.ortools.contrib.SimpleRoutingTest",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+        "//ortools/routing:enums_java_proto",
+        "//ortools/routing:parameters_java_proto",
+        "//ortools/routing/java:routing_swig",
+    ],
+)
+
+run_binary_test(
+    name = "SimpleRoutingTest_java_test",
+    binary = ":SimpleRoutingTest_java",
+)
+
+java_binary(
+    name = "StableMarriage_java",
+    srcs = ["StableMarriage.java"],
+    main_class = "com.google.ortools.contrib.StableMarriage",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "StableMarriage_java_test",
+    binary = ":StableMarriage_java",
+)
+
+java_binary(
+    name = "StiglerMIP_java",
+    srcs = ["StiglerMIP.java"],
+    main_class = "com.google.ortools.contrib.StiglerMIP",
+    deps = [
+        "//ortools/java/com/google/ortools:Loader",
+        "//ortools/linear_solver:enabled_solvers",  # buildcleaner: keep
+        "//ortools/linear_solver/java:linearsolver",
+    ],
+)
+
+run_binary_test(
+    name = "StiglerMIP_java_test",
+    binary = ":StiglerMIP_java",
+)
+
+java_binary(
+    name = "Strimko2_java",
+    srcs = ["Strimko2.java"],
+    main_class = "com.google.ortools.contrib.Strimko2",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "Strimko2_java_test",
+    binary = ":Strimko2_java",
+)
+
+java_binary(
+    name = "Sudoku_java",
+    srcs = ["Sudoku.java"],
+    main_class = "com.google.ortools.contrib.Sudoku",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "Sudoku_java_test",
+    binary = ":Sudoku_java",
+)
+
+java_binary(
+    name = "SurvoPuzzle_java",
+    srcs = ["SurvoPuzzle.java"],
+    main_class = "com.google.ortools.contrib.SurvoPuzzle",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "SurvoPuzzle_java_test",
+    binary = ":SurvoPuzzle_java",
+)
+
+java_binary(
+    name = "ToNum_java",
+    srcs = ["ToNum.java"],
+    main_class = "com.google.ortools.contrib.ToNum",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "ToNum_java_test",
+    binary = ":ToNum_java",
+)
+
+java_binary(
+    name = "WhoKilledAgatha_java",
+    srcs = ["WhoKilledAgatha.java"],
+    main_class = "com.google.ortools.contrib.WhoKilledAgatha",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "WhoKilledAgatha_java_test",
+    binary = ":WhoKilledAgatha_java",
+)
+
+java_binary(
+    name = "Xkcd_java",
+    srcs = ["Xkcd.java"],
+    main_class = "com.google.ortools.contrib.Xkcd",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "Xkcd_java_test",
+    binary = ":Xkcd_java",
+)
+
+java_binary(
+    name = "YoungTableaux_java",
+    srcs = ["YoungTableaux.java"],
+    main_class = "com.google.ortools.contrib.YoungTableaux",
+    deps = [
+        "//ortools/constraint_solver/java:constraint_solver_swig",
+        "//ortools/java/com/google/ortools:Loader",
+    ],
+)
+
+run_binary_test(
+    name = "YoungTableaux_java_test",
+    binary = ":YoungTableaux_java",
+)

@@ -1,0 +1,96 @@
+# Copyright 2010-2025 Google LLC
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Description: java wrapping of the code in ../
+
+load("//bazel:or_codegen_rules.bzl", "or_java_swig_proto_library")
+load("//bazel:or_java_wrap_cc.bzl", "or_java_wrap_cc")
+
+package(default_visibility = ["//visibility:public"])
+
+or_java_swig_proto_library(
+    name = "cp_model_proto",
+    enums = [
+        "operations_research.sat.CpSolverStatus",
+        "operations_research.sat.DecisionStrategyProto.VariableSelectionStrategy",
+        "operations_research.sat.DecisionStrategyProto.DomainReductionStrategy",
+    ],
+    java_deps = ["@maven//:com_google_errorprone_error_prone_annotations"],
+    package = "com.google.ortools.sat",
+    proto = "//ortools/sat:cp_model_proto",
+    public_javabody = True,
+    roots = [
+        "operations_research.sat.AllDifferentConstraintProto",
+        "operations_research.sat.AutomatonConstraintProto",
+        "operations_research.sat.BoolArgumentProto",
+        "operations_research.sat.CircuitConstraintProto",
+        "operations_research.sat.ConstraintProto",
+        "operations_research.sat.CpModelProto",
+        "operations_research.sat.CpObjectiveProto",
+        "operations_research.sat.CpSolverResponse",
+        "operations_research.sat.CpSolverSolution",
+        "operations_research.sat.CumulativeConstraintProto",
+        "operations_research.sat.DecisionStrategyProto",
+        "operations_research.sat.DenseMatrixProto",
+        "operations_research.sat.ElementConstraintProto",
+        "operations_research.sat.FloatObjectiveProto",
+        "operations_research.sat.IntegerVariableProto",
+        "operations_research.sat.IntervalConstraintProto",
+        "operations_research.sat.InverseConstraintProto",
+        "operations_research.sat.LinearArgumentProto",
+        "operations_research.sat.LinearConstraintProto",
+        "operations_research.sat.LinearExpressionProto",
+        "operations_research.sat.ListOfVariablesProto",
+        "operations_research.sat.NoOverlap2DConstraintProto",
+        "operations_research.sat.NoOverlapConstraintProto",
+        "operations_research.sat.PartialVariableAssignment",
+        "operations_research.sat.ReservoirConstraintProto",
+        "operations_research.sat.RoutesConstraintProto",
+        "operations_research.sat.SparsePermutationProto",
+        "operations_research.sat.SymmetryProto",
+        "operations_research.sat.TableConstraintProto",
+    ],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//ortools/port:proto_utils",
+        "//ortools/sat:cp_model_cc_proto",
+        "//ortools/util/java:jni_helper",
+    ],
+)
+
+or_java_wrap_cc(
+    name = "sat",
+    srcs = ["sat.swig"],
+    java_deps = [
+        ":cp_model_proto",
+        "//ortools/sat:sat_parameters_java_proto",
+        "//ortools/util/java:sorted_interval_list",
+        "@maven//:com_google_errorprone_error_prone_annotations",
+        "@protobuf//java/core",
+    ],
+    package = "com.google.ortools.sat",
+    swig_includes = [
+        ":cp_model_proto.swig",
+        "//ortools/base:base_swig",
+        "//ortools/util/java:proto.i",
+        "//ortools/util/java:sorted_interval_list.swig",
+        "//ortools/util/java:vector.swig",
+    ],
+    use_directors = True,
+    visibility = ["//visibility:public"],
+    deps = [
+        "//ortools/sat:cp_model_cc_proto",
+        "//ortools/sat:sat_parameters_cc_proto",
+        "//ortools/sat:swig_helper",
+    ],
+)

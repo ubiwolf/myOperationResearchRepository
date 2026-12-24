@@ -1,0 +1,56 @@
+// Copyright 2010-2025 Google LLC
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// A reader for files in the MPS format.
+// see http://lpsolve.sourceforge.net/5.5/mps-format.htm
+// and http://www.ici.ro/camo/language/ml11.htm.
+//
+// MPS stands for Mathematical Programming System.
+//
+// The format was invented by IBM in the 60's, and has become the de facto
+// standard. We developed this reader to be able to read benchmark data files.
+// Using the MPS file format for new models is discouraged.
+
+#ifndef ORTOOLS_LP_DATA_MPS_READER_H_
+#define ORTOOLS_LP_DATA_MPS_READER_H_
+
+#include <string>
+
+#include "absl/base/attributes.h"
+#include "absl/status/status.h"
+#include "absl/status/statusor.h"
+#include "absl/strings/string_view.h"
+#include "ortools/linear_solver/linear_solver.pb.h"
+#include "ortools/lp_data/lp_data.h"
+
+namespace operations_research {
+namespace glop {
+
+// Parses an MPS model from a string.
+absl::StatusOr<MPModelProto> MpsDataToMPModelProto(absl::string_view mps_data);
+
+// Parses an MPS model from a file.
+absl::StatusOr<MPModelProto> MpsFileToMPModelProto(absl::string_view mps_file);
+
+// Parses an MPS model from a string.
+absl::StatusOr<LinearProgram> MpsDataToLinearProgram(
+    absl::string_view mps_data);
+
+// Parses an MPS model from a file.
+absl::StatusOr<LinearProgram> MpsFileToLinearProgram(
+    absl::string_view mps_file);
+
+}  // namespace glop
+}  // namespace operations_research
+
+#endif  // ORTOOLS_LP_DATA_MPS_READER_H_

@@ -1,0 +1,195 @@
+# Copyright 2010-2025 Google LLC
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Description: python wrapping of the C++ code at ../
+
+load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_test.bzl", "py_test")
+load("//bazel:or_cc_rules.bzl", "or_cc_library")
+load("//bazel:or_codegen_rules.bzl", "or_pybind_proto_library")
+load("//bazel:or_pybind_rules.bzl", "or_pybind_extension", "or_pybind_library")
+
+package(default_visibility = ["//visibility:public"])
+
+or_cc_library(
+    name = "linear_expr_doc_cc",
+    hdrs = ["linear_expr_doc.h"],
+)
+
+or_pybind_library(
+    name = "pybind_constraint",
+    srcs = ["pybind_constraint.cc"],
+    hdrs = ["pybind_constraint.h"],
+    linkstatic = 1,
+    deps = [
+        ":linear_expr",
+        "//ortools/base:types",
+        "//ortools/port:proto_utils",
+        "//ortools/sat:cp_model_cc_proto",
+        "//ortools/sat:cp_model_utils",
+        "//ortools/util:saturated_arithmetic",
+        "//ortools/util:sorted_interval_list",
+        "@abseil-cpp//absl/container:flat_hash_map",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/strings",
+    ],
+)
+
+or_pybind_library(
+    name = "pybind_linearexpr",
+    srcs = ["pybind_linearexpr.cc"],
+    hdrs = ["pybind_linearexpr.h"],
+    linkstatic = 1,
+    deps = [
+        ":linear_expr",
+        ":linear_expr_doc_cc",
+        "//ortools/base:types",
+        "//ortools/util:sorted_interval_list",
+        "@abseil-cpp//absl/base:dynamic_annotations",
+        "@abseil-cpp//absl/functional:any_invocable",
+        "@abseil-cpp//absl/strings",
+    ],
+)
+
+or_pybind_library(
+    name = "pybind_solver",
+    srcs = ["pybind_solver.cc"],
+    hdrs = ["pybind_solver.h"],
+    linkstatic = 1,
+    deps = [
+        ":linear_expr",
+        "//ortools/sat:cp_model_cc_proto",
+        "//ortools/sat:cp_model_utils",
+        "//ortools/sat:sat_parameters_cc_proto",
+        "//ortools/sat:swig_helper",
+        "@abseil-cpp//absl/strings",
+    ],
+)
+
+or_cc_library(
+    name = "linear_expr",
+    srcs = ["linear_expr.cc"],
+    hdrs = ["linear_expr.h"],
+    deps = [
+        "//ortools/base:types",
+        "//ortools/sat:cp_model_cc_proto",
+        "//ortools/sat:cp_model_utils",
+        "//ortools/util:fp_roundtrip_conv",
+        "//ortools/util:sorted_interval_list",
+        "@abseil-cpp//absl/container:btree",
+        "@abseil-cpp//absl/hash",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/strings",
+        "@abseil-cpp//absl/synchronization",
+    ],
+)
+
+or_pybind_proto_library(
+    name = "pybind_cp_model_proto",
+    namespace_name = "operations_research::sat",
+    proto = "//ortools/sat:cp_model_proto",
+    roots = [
+        "operations_research.sat.CpModelProto",
+        "operations_research.sat.CpSolverResponse",
+    ],
+    wrapper_name = "CpModelProto",
+    deps = [
+        "//ortools/port:proto_utils",
+        "//ortools/sat:cp_model_cc_proto",
+        "@abseil-cpp//absl/strings",
+        "@protobuf",
+    ],
+)
+
+or_pybind_proto_library(
+    name = "pybind_sat_parameters_proto",
+    namespace_name = "operations_research::sat",
+    proto = "//ortools/sat:sat_parameters_proto",
+    roots = ["operations_research.sat.SatParameters"],
+    wrapper_name = "SatParameters",
+    deps = [
+        "//ortools/port:proto_utils",
+        "//ortools/sat:sat_parameters_cc_proto",
+        "@abseil-cpp//absl/strings",
+        "@protobuf",
+    ],
+)
+
+or_pybind_extension(
+    name = "cp_model_helper",
+    srcs = ["cp_model_helper.cc"],
+    py_deps = [
+        "@pip_deps//numpy",
+        "//ortools/util/python:sorted_interval_list",
+    ],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":linear_expr",
+        ":linear_expr_doc_cc",
+        ":pybind_constraint",
+        ":pybind_cp_model_proto",
+        ":pybind_linearexpr",
+        ":pybind_sat_parameters_proto",
+        ":pybind_solver",
+        "//ortools/port:proto_utils",
+        "//ortools/sat:cp_model_cc_proto",
+        "//ortools/sat:cp_model_utils",
+        "//ortools/sat:sat_parameters_cc_proto",
+        "//ortools/sat:swig_helper",
+        "//ortools/util:saturated_arithmetic",
+        "//ortools/util:sorted_interval_list",
+        "@abseil-cpp//absl/container:flat_hash_map",
+        "@abseil-cpp//absl/functional:any_invocable",
+        "@abseil-cpp//absl/log:check",
+        "@abseil-cpp//absl/strings",
+    ],
+)
+
+py_test(
+    name = "cp_model_helper_test",
+    size = "small",
+    srcs = ["cp_model_helper_test.py"],
+    deps = [
+        ":cp_model_helper",
+        "//ortools/util/python:sorted_interval_list",
+        "@pip_deps//absl_py",
+    ],
+)
+
+py_library(
+    name = "cp_model",
+    srcs = ["cp_model.py"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":cp_model_helper",
+        "//ortools/util/python:sorted_interval_list",
+        "@pip_deps//numpy",
+        "@pip_deps//pandas",
+    ],
+)
+
+py_test(
+    name = "cp_model_test",
+    size = "medium",
+    srcs = ["cp_model_test.py"],
+    tags = [
+        "oss:no_ci",  # Disabled on OSS CI: too long (149.1s)
+    ],
+    deps = [
+        ":cp_model",
+        ":cp_model_helper",
+        "@pip_deps//absl_py",
+        "@pip_deps//numpy",
+        "@pip_deps//pandas",
+    ],
+)
