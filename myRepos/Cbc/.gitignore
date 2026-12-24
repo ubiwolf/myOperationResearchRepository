@@ -1,0 +1,45 @@
+aclocal.m4*
+aclocal.m4.orig*
+autom4te*
+*~
+Makefile
+config.cache
+config.log
+config.status
+libtool
+dist
+
+# Ignore VS files
+*.suo
+*.db
+*.bak
+*.user
+**/.vs/
+**/MSVisualStudio/**/Release/
+**/MSVisualStudio/**/ReleaseParallel/
+**/MSVisualStudio/**/Debug/
+*.Po
+*.Plo
+*.a
+*.la
+*.lai
+*.o
+*.lo
+
+# Ignore files created during unit tests
+**/MSVisualStudio/**/*.mps
+**/MSVisualStudio/**/*.lp
+**/MSVisualStudio/**/*.out
+
+# mip-sanity-data regression suite (test/)
+/test/cbc_validate_sol
+/test/cbcmain1-test
+/test/coefstr-test
+/test/final-bound-test
+/test/final-bound-test.exe
+/test/lazy-constraint-test
+/test/lp-relaxation-test
+/test/mipstart-test
+/test/mip-c-solve
+/test/mip-debug-cuts
+/test/sanity-results/

@@ -1,0 +1,72 @@
+module OptimizationMultistartOptimization
+
+using Reexport: @reexport
+@reexport using MultistartOptimization: MultistartOptimization, MinimizationProblem,
+    NLopt_local_method, TikTak, local_minimization, multistart_minimization
+# Not re-exported: the optimization API comes from `Optimization`/`OptimizationBase`,
+# which the user loads directly. This package's public surface is its own solvers.
+using OptimizationBase: OptimizationBase, OptimizationCache
+using SciMLBase: SciMLBase, remake, solve
+
+SciMLBase.requiresbounds(opt::MultistartOptimization.TikTak) = true
+SciMLBase.allowsbounds(opt::MultistartOptimization.TikTak) = true
+SciMLBase.allowscallback(opt::MultistartOptimization.TikTak) = false
+SciMLBase.has_init(opt::MultistartOptimization.TikTak) = true
+
+function SciMLBase.__init(
+        prob::SciMLBase.OptimizationProblem,
+        opt::MultistartOptimization.TikTak,
+        local_opt;
+        use_threads = true,
+        kwargs...
+    )
+    return OptimizationCache(
+        prob, opt; local_opt, prob,
+        use_threads,
+        kwargs...
+    )
+end
+
+function SciMLBase.__solve(cache::OptimizationCache{O}) where {
+        O <:
+        MultistartOptimization.TikTak,
+    }
+    local x, _loss
+
+    _loss = function (θ)
+        x = cache.f(θ, cache.p)
+        return first(x)
+    end
+
+    opt_setup = MultistartOptimization.MinimizationProblem(_loss, cache.lb, cache.ub)
+
+    _local_optimiser = function (pb, θ0, prob)
+        prob_tmp = remake(prob, u0 = θ0)
+        res = solve(prob_tmp, cache.solver_args.local_opt)
+        return (value = res.objective, location = res.u, ret = res.retcode)
+    end
+
+    local_optimiser(pb, θ0) = _local_optimiser(pb, θ0, cache.solver_args.prob)
+
+    t0 = time()
+    opt_res = MultistartOptimization.multistart_minimization(
+        cache.opt, local_optimiser,
+        opt_setup;
+        use_threads = cache.solver_args.use_threads
+    )
+    t1 = time()
+    opt_ret = hasproperty(opt_res, :ret) ? opt_res.ret : nothing
+    stats = OptimizationBase.OptimizationStats(; time = t1 - t0)
+    return SciMLBase.build_solution(
+        cache,
+        (cache.opt, cache.solver_args.local_opt), opt_res.location,
+        opt_res.value;
+        stats,
+        (
+            isnothing(opt_ret) ? (; original = opt_res) :
+                (; original = opt_res, retcode = opt_ret)
+        )...
+    )
+end
+
+end

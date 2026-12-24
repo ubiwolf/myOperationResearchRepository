@@ -1,0 +1,19 @@
+name: Documentation
+on:
+  push:
+    branches:
+      - master
+    tags: '*'
+  pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  build-and-deploy-docs:
+    name: "Documentation"
+    uses: "SciML/.github/.github/workflows/documentation.yml@v1"
+    secrets: "inherit"
+    with:
+      # The docs run OptimizationPRIMA, and libprima 0.7.1 does not load on glibc 2.41
+      # and later. Ubuntu 24.04 has glibc 2.39.
+      os: "ubuntu-24.04"
