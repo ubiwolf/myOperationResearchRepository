@@ -1,0 +1,1064 @@
+/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2024-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+#include "cuda_profiler_api.h"
+#include "diversity_manager.cuh"
+
+#include <mip_heuristics/feasibility_jump/early_cpufj.cuh>
+#include <mip_heuristics/mip_constants.hpp>
+#include <mip_heuristics/ruin-repair-lns/thread_budget.hpp>
+#include <presolve/third_party_presolve.hpp>
+
+#include <mip_heuristics/problem/problem_helpers.cuh>
+#include <presolve/block_bve.cuh>
+#include <presolve/conflict_graph/clique_table.cuh>
+#include <presolve/probing_cache.cuh>
+#include <presolve/trivial_presolve.cuh>
+
+#include <pdlp/dual_bound.cuh>
+#include <pdlp/solve.cuh>
+
+#include <utilities/copy_helpers.hpp>
+#include <utilities/scope_guard.hpp>
+
+#include <omp.h>
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <limits>
+#include <memory>
+#include <new>
+#include <numeric>
+
+namespace cuopt::mathematical_optimization::mip {
+
+size_t fp_recombiner_config_t::max_n_of_vars_from_other =
+  fp_recombiner_config_t::initial_n_of_vars_from_other;
+size_t ls_recombiner_config_t::max_n_of_vars_from_other =
+  ls_recombiner_config_t::initial_n_of_vars_from_other;
+size_t bp_recombiner_config_t::max_n_of_vars_from_other =
+  bp_recombiner_config_t::initial_n_of_vars_from_other;
+size_t sub_mip_recombiner_config_t::max_n_of_vars_from_other =
+  sub_mip_recombiner_config_t::initial_n_of_vars_from_other;
+
+template <typename i_t, typename f_t>
+std::vector<recombiner_enum_t> recombiner_t<i_t, f_t>::enabled_recombiners;
+
+template <typename i_t, typename f_t>
+diversity_manager_t<i_t, f_t>::diversity_manager_t(mip_solver_context_t<i_t, f_t>& context_)
+  : context(context_),
+    problem_ptr(context.problem_ptr),
+    population("population",
+               context,
+               *this,
+               diversity_config.max_var_diff,
+               context_.settings.mip_hyper_params.heuristic_population_size,
+               context_.settings.mip_hyper_params.heuristic_initial_infeasibility_weight *
+                 context.problem_ptr->n_constraints),
+    lp_optimal_solution(context.problem_ptr->n_variables,
+                        context.problem_ptr->handle_ptr->get_stream()),
+    lp_dual_optimal_solution(context.problem_ptr->n_constraints,
+                             context.problem_ptr->handle_ptr->get_stream()),
+    ls(context, lp_optimal_solution),
+    timer(diversity_config.default_time_limit),
+    bound_prop_recombiner(context,
+                          context.problem_ptr->n_variables,
+                          ls.constraint_prop,
+                          context.problem_ptr->handle_ptr),
+    fp_recombiner(context,
+                  context.problem_ptr->n_variables,
+                  ls.fj,
+                  ls.constraint_prop,
+                  ls.line_segment_search,
+                  lp_optimal_solution,
+                  context.problem_ptr->handle_ptr),
+    line_segment_recombiner(context,
+                            context.problem_ptr->n_variables,
+                            ls.line_segment_search,
+                            context.problem_ptr->handle_ptr),
+    sub_mip_recombiner(
+      context, population, context.problem_ptr->n_variables, context.problem_ptr->handle_ptr),
+    rng(derive_seed(context.base_seed, rng_id_t::diversity_manager, 0)),
+    stats(context.stats),
+    mab_recombiner(0,
+                   derive_seed(context.base_seed, rng_id_t::diversity_manager, 1),
+                   recombiner_alpha,
+                   "recombiner"),
+    mab_ls(mab_ls_config_t<i_t, f_t>::n_of_arms,
+           derive_seed(context.base_seed, rng_id_t::diversity_manager, 2),
+           ls_alpha,
+           "ls"),
+    ls_hash_map(*context.problem_ptr)
+{
+  int max_config             = -1;
+  int env_config_id          = -1;
+  const char* env_max_config = std::getenv("CUOPT_MAX_CONFIG");
+  if (env_max_config != nullptr) {
+    try {
+      max_config = std::stoi(env_max_config);
+      CUOPT_LOG_INFO("Using maximum configuration value from environment: %d", max_config);
+    } catch (const std::exception& e) {
+      CUOPT_LOG_WARN("Failed to parse CUOPT_MAX_CONFIG environment variable: %s", e.what());
+    }
+  }
+
+  const char* env_config_id_raw = std::getenv("CUOPT_CONFIG_ID");
+  if (env_config_id_raw == nullptr) { return; }
+
+  try {
+    env_config_id = std::stoi(env_config_id_raw);
+  } catch (const std::exception& e) {
+    CUOPT_LOG_WARN("Failed to parse CUOPT_CONFIG_ID environment variable: %s", e.what());
+    return;
+  }
+
+  if (max_config > 0 && env_config_id >= max_config) {
+    CUOPT_LOG_WARN(
+      "CUOPT_CONFIG_ID=%d is outside [0, %d). Ignoring cut override.", env_config_id, max_config);
+    return;
+  }
+}
+
+template <typename i_t, typename f_t>
+void diversity_manager_t<i_t, f_t>::consume_staged_simplex_solution(lp_state_t<i_t, f_t>& lp_state)
+{
+  std::vector<f_t> staged_simplex_solution_local;
+  std::vector<f_t> staged_simplex_dual_solution_local;
+  f_t staged_simplex_objective_local = std::numeric_limits<f_t>::infinity();
+  {
+    std::lock_guard<std::mutex> guard(relaxed_solution_mutex);
+    cuopt_assert(simplex_solution_exists.load(),
+                 "Simplex solution flag set without a staged simplex solution");
+    staged_simplex_solution_local      = staged_simplex_solution;
+    staged_simplex_dual_solution_local = staged_simplex_dual_solution;
+    staged_simplex_objective_local     = staged_simplex_objective;
+  }
+  solution_t<i_t, f_t> new_sol(*problem_ptr);
+  cuopt_assert(new_sol.assignment.size() == staged_simplex_solution_local.size(),
+               "Assignment size mismatch");
+  cuopt_assert(problem_ptr->n_constraints == staged_simplex_dual_solution_local.size(),
+               "Dual assignment size mismatch");
+  new_sol.copy_new_assignment(staged_simplex_solution_local);
+  new_sol.compute_feasibility();
+  cuopt_assert(integer_equal(new_sol.get_user_objective(), staged_simplex_objective_local, 1e-3),
+               "Objective mismatch");
+  raft::copy(lp_optimal_solution.data(),
+             staged_simplex_solution_local.data(),
+             staged_simplex_solution_local.size(),
+             problem_ptr->handle_ptr->get_stream());
+  clamp_within_var_bounds(lp_optimal_solution, problem_ptr, problem_ptr->handle_ptr);
+  raft::copy(lp_state.prev_primal.data(),
+             lp_optimal_solution.data(),
+             lp_optimal_solution.size(),
+             problem_ptr->handle_ptr->get_stream());
+  problem_ptr->handle_ptr->sync_stream();
+  solution_t<i_t, f_t> bounded_lp_sol(*problem_ptr);
+  bounded_lp_sol.copy_new_assignment(lp_optimal_solution);
+  bounded_lp_sol.handle_ptr->sync_stream();
+  auto max_lp_bound_violation = bounded_lp_sol.compute_max_variable_violation();
+  cuopt_assert(max_lp_bound_violation == 0.0,
+               "LP optimal solution must be within variable bounds after staged copy");
+  set_new_user_bound(staged_simplex_objective_local);
+}
+
+template <typename i_t, typename f_t>
+bool diversity_manager_t<i_t, f_t>::run_local_search(solution_t<i_t, f_t>& solution,
+                                                     const weight_t<i_t, f_t>& weights,
+                                                     timer_t& timer,
+                                                     ls_config_t<i_t, f_t>& ls_config)
+{
+  raft::common::nvtx::range fun_scope("run_local_search");
+  i_t ls_mab_option = mab_ls.select_mab_option();
+  mab_ls_config_t<i_t, f_t>::get_local_search_and_lm_from_config(ls_mab_option, ls_config);
+  ls_hash_map.insert(solution);
+  constexpr i_t skip_solutions_threshold = 3;
+  if (ls_hash_map.check_skip_solution(solution, skip_solutions_threshold)) { return false; }
+  ls.run_local_search(solution, weights, timer, ls_config);
+  return true;
+}
+
+template <typename i_t, typename f_t>
+void diversity_manager_t<i_t, f_t>::generate_solution(f_t time_limit, bool random_start)
+{
+  raft::common::nvtx::range fun_scope("generate_solution");
+  solution_t<i_t, f_t> sol(*problem_ptr);
+  sol.compute_feasibility();
+  // if a feasible is found, it is added to the population
+  ls.generate_solution(sol, random_start, &population, time_limit);
+  population.add_solution(std::move(sol));
+}
+
+template <typename i_t, typename f_t>
+void diversity_manager_t<i_t, f_t>::add_user_given_solutions(
+  std::vector<solution_t<i_t, f_t>>& initial_sol_vector)
+{
+  raft::common::nvtx::range fun_scope("add_user_given_solutions");
+  const bool has_papilo            = problem_ptr->has_papilo_presolve_data();
+  const i_t papilo_orig_n          = problem_ptr->get_papilo_original_num_variables();
+  auto add_original_space_solution = [&](rmm::device_uvector<f_t> init_sol_assignment,
+                                         size_t sol_idx) {
+    solution_t<i_t, f_t> sol(*problem_ptr);
+
+    if (has_papilo) {
+      if ((i_t)init_sol_assignment.size() != papilo_orig_n) {
+        CUOPT_LOG_ERROR(
+          "add the provided initial solution! Initial solution %zu has %zu vars, "
+          "expected %d; skipping",
+          sol_idx,
+          init_sol_assignment.size(),
+          papilo_orig_n);
+        return;
+      }
+      std::vector<f_t> h_original = host_copy(init_sol_assignment, sol.handle_ptr->get_stream());
+      std::vector<f_t> h_crushed;
+      const auto* presolver_ptr = problem_ptr->presolve_data.papilo_presolve_ptr;
+      presolver_ptr->crush_primal_solution(
+        *problem_ptr->original_problem_ptr, h_original, h_crushed);
+      init_sol_assignment = cuopt::device_copy(h_crushed, sol.handle_ptr->get_stream());
+
+#if CUOPT_LOG_ACTIVE_LEVEL <= RAPIDS_LOGGER_LOG_LEVEL_DEBUG
+      const auto& reduced_problem       = *problem_ptr->original_problem_ptr;
+      const std::vector<f_t> h_red_obj  = reduced_problem.get_objective_coefficients_host();
+      const std::vector<f_t>& h_ori_obj = presolver_ptr->get_original_objective_coefficients();
+      cuopt_assert(h_ori_obj.size() == h_original.size(),
+                   "original objective size must match input solution dimension");
+      cuopt_assert(h_red_obj.size() == h_crushed.size(),
+                   "reduced objective size must match crushed solution dimension");
+      // Map each solution to user space with its own problem's scale, so the comparison holds even
+      // if the original and reduced objective scales ever diverge.
+      [[maybe_unused]] const double input_obj =
+        (double)presolver_ptr->get_original_objective_scaling_factor() *
+        std::inner_product(h_ori_obj.begin(),
+                           h_ori_obj.end(),
+                           h_original.begin(),
+                           (double)presolver_ptr->get_original_objective_offset());
+      [[maybe_unused]] const double crushed_obj =
+        (double)reduced_problem.get_objective_scaling_factor() *
+        std::inner_product(h_red_obj.begin(),
+                           h_red_obj.end(),
+                           h_crushed.begin(),
+                           (double)reduced_problem.get_objective_offset());
+      CUOPT_LOG_DEBUG(
+        "Crushed initial solution %d through Papilo (%d -> %d vars), objective %g -> %g",
+        sol_idx,
+        papilo_orig_n,
+        h_crushed.size(),
+        input_obj,
+        crushed_obj);
+#endif
+    }
+
+    if (problem_ptr->pre_process_assignment(init_sol_assignment)) {
+      raft::copy(sol.assignment.data(),
+                 init_sol_assignment.data(),
+                 init_sol_assignment.size(),
+                 sol.handle_ptr->get_stream());
+      relaxed_lp_settings_t lp_settings;
+      lp_settings.time_limit            = std::min(60., timer.remaining_time() / 2);
+      lp_settings.tolerance             = problem_ptr->tolerances.absolute_tolerance;
+      lp_settings.save_state            = false;
+      lp_settings.return_first_feasible = true;
+      run_lp_with_vars_fixed(*problem_ptr,
+                             sol,
+                             problem_ptr->integer_indices,
+                             lp_settings,
+                             static_cast<bound_presolve_t<i_t, f_t>*>(nullptr));
+      bool is_feasible = sol.compute_feasibility();
+      if (!is_feasible) {
+        raft::copy(sol.assignment.data(),
+                   init_sol_assignment.data(),
+                   init_sol_assignment.size(),
+                   sol.handle_ptr->get_stream());
+        is_feasible = sol.compute_feasibility();
+      }
+
+      cuopt_func_call(sol.test_variable_bounds(true));
+      CUOPT_LOG_DEBUG("Adding initial solution success! feas %d objective %f excess %f",
+                      is_feasible,
+                      sol.get_user_objective(),
+                      sol.get_total_excess());
+      population.run_solution_callbacks(sol);
+
+      // run_solution_callbacks does not populate the B&B incumbent with the early
+      // heuristic solution as it ties with the current upper bound (since we set it early
+      // to the early solution's objective)
+      if (is_feasible && problem_ptr->branch_and_bound_callback != nullptr) {
+        problem_ptr->branch_and_bound_callback(sol.get_host_assignment());
+      }
+
+      initial_sol_vector.emplace_back(std::move(sol));
+    } else {
+      CUOPT_LOG_ERROR(
+        "Error cannot add the provided initial solution! Assignment size %lu initial solution size "
+        "%lu",
+        sol.assignment.size(),
+        init_sol_assignment.size());
+    }
+  };
+  const auto stream = problem_ptr->handle_ptr->get_stream();
+  for (size_t sol_idx = 0; sol_idx < context.settings.initial_solutions.size(); ++sol_idx) {
+    if (timer.check_time_limit()) { return; }
+    add_original_space_solution(
+      rmm::device_uvector<f_t>(*context.settings.initial_solutions[sol_idx], stream), sol_idx);
+  }
+  // Best last, so it goes first and a stop only drops the weaker ones.
+  const auto& papilo_incumbents = context.papilo_model_user_incumbents;
+  for (size_t k = papilo_incumbents.size(); k-- > 0;) {
+    if (timer.check_time_limit()) { return; }
+    if (k + 1 < papilo_incumbents.size() && context.preempt_heuristic_solver_.load()) { return; }
+    add_original_space_solution(cuopt::device_copy(papilo_incumbents[k], stream),
+                                context.settings.initial_solutions.size() + k);
+  }
+}
+
+template <typename i_t, typename f_t>
+bool diversity_manager_t<i_t, f_t>::run_presolve(f_t time_limit, timer_t global_timer)
+{
+  raft::common::nvtx::range fun_scope("run_presolve");
+  CUOPT_LOG_INFO("\nRunning cuOpt presolve");
+  timer_t presolve_timer(time_limit);
+
+  const f_t bounds_time_limit = std::min({ls.constraint_prop.bounds_update.settings.time_limit,
+                                          (f_t)presolve_timer.remaining_time(),
+                                          (f_t)global_timer.remaining_time()});
+  if (bounds_time_limit <= 0.0) {
+    stats.presolve_time = presolve_timer.elapsed_time();
+    return true;
+  }
+  ls.constraint_prop.bounds_update.settings.time_limit = bounds_time_limit;
+  auto term_crit = ls.constraint_prop.bounds_update.solve(*problem_ptr);
+  if (ls.constraint_prop.bounds_update.infeas_constraints_count > 0) {
+    stats.presolve_time = timer.elapsed_time();
+    return false;
+  }
+  if (termination_criterion_t::NO_UPDATE != term_crit) {
+    ls.constraint_prop.bounds_update.set_updated_bounds(*problem_ptr);
+  }
+  const auto& hp               = context.settings.mip_hyper_params;
+  const auto probing_features  = probing_presolve_features(*problem_ptr);
+  const auto probing_budget    = evaluate_presolve_budget(hp, probing_features);
+  const bool run_probing_cache = context.settings.probing;
+  // Allow the user to disable the probing-cache step of cuOpt's internal presolve
+  // independently of the higher-level presolver setting.
+  if (!run_probing_cache) {
+    CUOPT_LOG_INFO("Probing-cache step disabled via %s=false", CUOPT_MIP_PROBING);
+  }
+  const bool remap_cache_ids           = true;
+  problem_ptr->related_vars_time_limit = hp.heuristic_related_vars_time_limit;
+
+  if (run_probing_cache && !global_timer.check_time_limit() && !presolve_timer.check_time_limit()) {
+    log_presolve_budget("PROBING", probing_features, probing_budget);
+    // The early CPUFJ lanes hold their threads for the whole of presolve, and probing's default
+    // task count assumes the whole team. Its pools are sized per task, so this bounds host memory
+    // as well as concurrency.
+    const i_t held_by_cpufj =
+      context.early_cpufj_ptr != nullptr ? (i_t)context.early_cpufj_ptr->lane_count() : 0;
+    ls.constraint_prop.bounds_update.settings.num_tasks = probing_thread_budget(
+      omp_get_num_threads(), held_by_cpufj, context.early_structural_ptr != nullptr ? 1 : 0);
+    f_t time_for_probing_cache = std::min(time_limit, (f_t)global_timer.remaining_time());
+    timer_t probing_timer{time_for_probing_cache};
+    [[maybe_unused]] const auto probing_t0 = std::chrono::steady_clock::now();
+    // this function computes probing cache, finds singletons, substitutions and changes the problem
+    bool problem_is_infeasible = compute_probing_cache(ls.constraint_prop.bounds_update,
+                                                       *problem_ptr,
+                                                       probing_timer,
+                                                       probing_budget.probing_work_limit,
+                                                       (size_t)probing_budget.probing_step_size);
+    problem_ptr->handle_ptr->sync_stream();
+    CUOPT_LOG_DEBUG(
+      "PRESOLVE_PROBING_WALL wall=%.3f",
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - probing_t0).count());
+    if (problem_is_infeasible) { return false; }
+  }
+
+  if (!global_timer.check_time_limit()) { trivial_presolve(*problem_ptr, remap_cache_ids); }
+
+  if (hp.presolve_block_bve && run_probing_cache) {
+    timer_t bve_deadline(std::min(global_timer.remaining_time(), presolve_timer.remaining_time()));
+    if (!block_bve_phase(ls.constraint_prop.bounds_update, *problem_ptr, bve_deadline)) {
+      stats.presolve_time = timer.elapsed_time();
+      return false;
+    }
+  }
+
+  if (!problem_ptr->empty && !check_bounds_sanity(*problem_ptr)) { return false; }
+  // May overconstrain if Papilo presolve has been run before
+  if (context.settings.presolver == presolver_t::None) {
+    if (!problem_ptr->empty) {
+      // do the resizing no-matter what, bounds presolve might not change the bounds but initial
+      // trivial presolve might have
+      ls.constraint_prop.bounds_update.resize(*problem_ptr);
+      ls.constraint_prop.bounds_update.upd.init_changed_constraints(problem_ptr->handle_ptr);
+      ls.constraint_prop.conditional_bounds_update.update_constraint_bounds(
+        *problem_ptr, ls.constraint_prop.bounds_update);
+    }
+    if (!check_bounds_sanity(*problem_ptr)) { return false; }
+  }
+  stats.presolve_time = presolve_timer.elapsed_time();
+  lp_optimal_solution.resize(problem_ptr->n_variables, problem_ptr->handle_ptr->get_stream());
+  lp_dual_optimal_solution.resize(problem_ptr->n_constraints,
+                                  problem_ptr->handle_ptr->get_stream());
+  problem_ptr->handle_ptr->sync_stream();
+  CUOPT_LOG_INFO("After cuOpt presolve: %d constraints, %d variables, objective offset %f.",
+                 problem_ptr->n_constraints,
+                 problem_ptr->n_variables,
+                 problem_ptr->presolve_data.objective_offset);
+  CUOPT_LOG_INFO("cuOpt presolve time: %.2f", stats.presolve_time);
+  return true;
+}
+
+template <typename i_t, typename f_t>
+void diversity_manager_t<i_t, f_t>::generate_quick_feasible_solution()
+{
+  raft::common::nvtx::range fun_scope("generate_quick_feasible_solution");
+  solution_t<i_t, f_t> solution(*problem_ptr);
+  // min 1 second, max 10 seconds
+  const f_t generate_fast_solution_time =
+    std::min(diversity_config.max_fast_sol_time, std::max(1., timer.remaining_time() / 20.));
+  timer_t sol_timer(generate_fast_solution_time);
+  // do very short LP run to get somewhere close to the optimal point
+  ls.generate_fast_solution(solution, sol_timer);
+  if (solution.get_feasible()) {
+    population.run_solution_callbacks(solution);
+    initial_sol_vector.emplace_back(std::move(solution));
+    problem_ptr->handle_ptr->sync_stream();
+    solution_t<i_t, f_t> searched_sol(initial_sol_vector.back());
+    ls_config_t<i_t, f_t> ls_config;
+    run_local_search(searched_sol, population.weights, sol_timer, ls_config);
+    population.run_solution_callbacks(searched_sol);
+    initial_sol_vector.emplace_back(std::move(searched_sol));
+    auto& feas_sol = initial_sol_vector.back().get_feasible()
+                       ? initial_sol_vector.back()
+                       : initial_sol_vector[initial_sol_vector.size() - 2];
+    CUOPT_LOG_INFO("Generated fast solution in %f seconds with objective %f",
+                   timer.elapsed_time(),
+                   feas_sol.get_user_objective());
+  }
+  problem_ptr->handle_ptr->sync_stream();
+}
+
+template <typename i_t, typename f_t>
+bool diversity_manager_t<i_t, f_t>::check_b_b_preemption()
+{
+  if (context.preempt_heuristic_solver_.load()) {
+    if (population.current_size() == 0) { population.allocate_solutions(); }
+    population.add_external_solutions_to_population();
+    return true;
+  }
+  population.add_external_solutions_to_population();
+  return false;
+}
+
+// returns the best feasible solution
+template <typename i_t, typename f_t>
+void diversity_manager_t<i_t, f_t>::run_fp_alone()
+{
+  CUOPT_LOG_DEBUG("Running FP alone!");
+  solution_t<i_t, f_t> sol(population.best_feasible());
+  ls.run_fp(sol, timer, &population);
+  CUOPT_LOG_DEBUG("FP alone finished!");
+}
+
+template <typename i_t, typename f_t>
+struct ls_cpufj_raii_guard_t {
+  ls_cpufj_raii_guard_t(local_search_t<i_t, f_t>& ls) : ls(ls) {}
+  ~ls_cpufj_raii_guard_t() { ls.stop_cpufj_lns_improvement_thread(); }
+  local_search_t<i_t, f_t>& ls;
+};
+
+// returns the best feasible solution
+template <typename i_t, typename f_t>
+solution_t<i_t, f_t> diversity_manager_t<i_t, f_t>::run_solver(
+  branch_and_bound_t<i_t, f_t>& branch_and_bound)
+{
+  raft::common::nvtx::range fun_scope("run_solver");
+
+  CUOPT_LOG_DEBUG("Determinism mode: %s",
+                  context.settings.determinism_mode == CUOPT_MODE_DETERMINISTIC ? "deterministic"
+                                                                                : "opportunistic");
+
+  // to automatically compute the solving time on scope exit
+  auto timer_raii_guard =
+    cuopt::scope_guard([&]() { stats.total_solve_time = timer.elapsed_time(); });
+
+  // Debug: Allow disabling GPU heuristics to test B&B tree determinism in isolation
+  const char* disable_heuristics_env = std::getenv("CUOPT_DISABLE_GPU_HEURISTICS");
+  if (context.settings.determinism_mode == CUOPT_MODE_DETERMINISTIC) {
+    CUOPT_LOG_INFO("Running deterministic mode with CPUFJ heuristic");
+    population.initialize_population();
+    population.allocate_solutions();
+
+    // Start CPUFJ in deterministic mode with B&B integration
+    ls.start_cpufj_deterministic(branch_and_bound);
+
+    while (!check_b_b_preemption()) {
+      if (timer.check_time_limit()) break;
+      std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+
+    // Stop CPUFJ when B&B is done
+    ls.stop_cpufj_deterministic();
+
+    population.add_external_solutions_to_population();
+    return population.best_feasible();
+  }
+  if (disable_heuristics_env != nullptr && std::string(disable_heuristics_env) == "1") {
+    CUOPT_LOG_INFO("GPU heuristics disabled via CUOPT_DISABLE_GPU_HEURISTICS=1");
+    population.initialize_population();
+    population.allocate_solutions();
+    add_user_given_solutions(initial_sol_vector);
+    population.add_solutions_from_vec(std::move(initial_sol_vector));
+    if (check_b_b_preemption()) { return population.best_feasible(); }
+
+    while (!check_b_b_preemption()) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+    return population.best_feasible();
+  }
+
+  population.timer     = timer;
+  const f_t time_limit = timer.remaining_time();
+  const auto& hp       = context.settings.mip_hyper_params;
+  const f_t lp_time_limit =
+    std::min(hp.heuristic_root_lp_max_time, time_limit * hp.heuristic_root_lp_time_ratio);
+  // after every change to the problem, we should resize all the relevant vars
+  // we need to encapsulate that to prevent repetitions
+  recombine_stats.reset();
+  ls.resize_vectors(*problem_ptr, problem_ptr->handle_ptr);
+  ls.constraint_prop.bounds_update.resize(*problem_ptr);
+  problem_ptr->check_problem_representation(true);
+  // have the structure ready for reusing later
+  problem_ptr->compute_integer_fixed_problem();
+  recombiner_t<i_t, f_t>::init_enabled_recombiners(*problem_ptr, hp.heuristic_enabled_recombiners);
+  mab_recombiner.resize_mab_arm_stats(recombiner_t<i_t, f_t>::enabled_recombiners.size());
+  // test problem is not ii
+  cuopt_func_call(
+    ls.constraint_prop.bounds_update.calculate_activity_on_problem_bounds(*problem_ptr));
+  cuopt_assert(
+    ls.constraint_prop.bounds_update.calculate_infeasible_redundant_constraints(*problem_ptr),
+    "The problem must not be ii");
+  population.initialize_population();
+  population.allocate_solutions();
+  add_user_given_solutions(initial_sol_vector);
+  population.add_solutions_from_vec(std::move(initial_sol_vector));
+  if (check_b_b_preemption()) { return population.best_feasible(); }
+  ls_cpufj_raii_guard_t ls_cpufj_raii_guard(ls);  // Stop the LNS worker on solve stop.
+  // Dedicated ruin-and-repair improvement worker on a spare thread.
+  ls.start_cpufj_lns_improvement_thread(population);
+
+  if (check_b_b_preemption()) { return population.best_feasible(); }
+  lp_state_t<i_t, f_t>& lp_state = problem_ptr->lp_state;
+  // resize because some constructor might be called before the presolve
+  lp_state.resize(*problem_ptr, problem_ptr->handle_ptr->get_stream());
+  bool bb_thread_solution_exists = simplex_solution_exists.load();
+  if (bb_thread_solution_exists) {
+    consume_staged_simplex_solution(lp_state);
+    ls.lp_optimal_exists = true;
+  } else {
+    convert_greater_to_less(*problem_ptr);
+
+    f_t absolute_tolerance = context.settings.tolerances.absolute_tolerance;
+
+    pdlp_solver_settings_t<i_t, f_t> pdlp_settings{};
+    pdlp_settings.tolerances.absolute_dual_tolerance = absolute_tolerance;
+    pdlp_settings.tolerances.relative_dual_tolerance =
+      context.settings.tolerances.relative_tolerance;
+    pdlp_settings.tolerances.absolute_primal_tolerance = absolute_tolerance;
+    pdlp_settings.tolerances.relative_primal_tolerance =
+      context.settings.tolerances.relative_tolerance;
+    pdlp_settings.time_limit              = lp_time_limit;
+    pdlp_settings.first_primal_feasible   = false;
+    pdlp_settings.concurrent_halt         = &global_concurrent_halt;
+    pdlp_settings.method                  = context.settings.method;
+    pdlp_settings.large_nnz_threshold     = context.settings.large_nnz_threshold;
+    pdlp_settings.inside_mip              = true;
+    pdlp_settings.pdlp_solver_mode        = pdlp_solver_mode_t::Stable2;
+    pdlp_settings.num_gpus                = context.settings.num_gpus;
+    pdlp_settings.presolver               = presolver_t::None;
+    pdlp_settings.per_constraint_residual = true;
+    set_pdlp_solver_mode(pdlp_settings);
+    if (context.settings.mip_hyper_params.bnb_root_pdlp_dual_bound) {
+      // Opt-in: a valid lower bound from PDLP's dual iterate every 1000 iterations while the root
+      // LP is solving; PDLP reports it in user space, branch and bound keeps it in solver space.
+      pdlp_settings.dual_bound_callback = [this, &branch_and_bound](f_t user_bound) {
+        branch_and_bound.set_root_lower_bound(problem_ptr->get_solver_obj_from_user_obj(user_bound),
+                                              true);
+      };
+    }
+    timer_t lp_timer(lp_time_limit);
+    auto lp_result = solve_lp_with_method<i_t, f_t>(*problem_ptr, pdlp_settings, lp_timer);
+
+    // The concurrent root LP can fail to produce a usable solution -- e.g. the barrier
+    // hits a numerical error on an infeasible problem and PDLP returns NumericalError
+    // with empty primal/dual. In that case we must not copy or hand off the empty
+    // result (copying n elements from an empty buffer throws), and we must still
+    // release B&B's root-relaxation wait so it proceeds with its own dual-simplex root
+    // instead of spinning forever.
+    const bool root_lp_usable =
+      lp_result.get_termination_status() != pdlp_termination_status_t::NumericalError &&
+      lp_result.get_primal_solution().size() == lp_optimal_solution.size() &&
+      lp_result.get_dual_solution().size() == lp_dual_optimal_solution.size();
+
+    // A valid lower bound from the dual the root LP returned, whatever stopped it. PDLP's primal
+    // objective is not one: at its tolerances it can lie above the LP optimum.
+    // A failed allocation skips the bound; the root LP result is still used below.
+    if (root_lp_usable) {
+      try {
+        const auto stream = problem_ptr->handle_ptr->get_stream();
+        pdlp::lagrangian_dual_bound_t<i_t, f_t> dual_bound(
+          problem_ptr->n_constraints, problem_ptr->n_variables, stream);
+        branch_and_bound.set_root_lower_bound(
+          dual_bound.compute(*problem_ptr, lp_result.get_dual_solution().data(), stream), true);
+      } catch (const std::bad_alloc& e) {
+        CUOPT_LOG_DEBUG("Skipping the root PDLP dual bound, allocation failed: %s", e.what());
+      }
+    }
+
+    bool use_staged_simplex_solution = false;
+    {
+      std::lock_guard<std::mutex> guard(relaxed_solution_mutex);
+      use_staged_simplex_solution = simplex_solution_exists.load();
+      if (!use_staged_simplex_solution && root_lp_usable) {
+        raft::copy(lp_optimal_solution.data(),
+                   lp_result.get_primal_solution().data(),
+                   lp_optimal_solution.size(),
+                   problem_ptr->handle_ptr->get_stream());
+        raft::copy(lp_dual_optimal_solution.data(),
+                   lp_result.get_dual_solution().data(),
+                   lp_dual_optimal_solution.size(),
+                   problem_ptr->handle_ptr->get_stream());
+      }
+    }
+    if (use_staged_simplex_solution) { consume_staged_simplex_solution(lp_state); }
+    if (use_staged_simplex_solution || root_lp_usable) {
+      cuopt_assert(thrust::all_of(problem_ptr->handle_ptr->get_thrust_policy(),
+                                  lp_optimal_solution.begin(),
+                                  lp_optimal_solution.end(),
+                                  [] __host__ __device__(f_t val) { return std::isfinite(val); }),
+                   "LP optimal solution contains non-finite values");
+    }
+    ls.lp_optimal_exists = true;
+    if (!use_staged_simplex_solution) {
+      if (!root_lp_usable) {
+        // The concurrent root LP produced no usable solution. Do not hand an empty
+        // solution to B&B; instead release its root-relaxation wait loop so it falls
+        // back to its own dual-simplex root rather than deadlocking.
+        CUOPT_LOG_DEBUG("Root LP produced no usable solution (status %d); releasing B&B root solve",
+                        (int)lp_result.get_termination_status());
+        ls.lp_optimal_exists = false;
+        branch_and_bound.set_root_concurrent_halt(1);
+      } else if (lp_result.get_termination_status() ==
+                 pdlp_termination_status_t::PrimalInfeasible) {
+        CUOPT_LOG_ERROR("Problem is primal infeasible, continuing anyway!");
+        ls.lp_optimal_exists = false;
+      } else if (lp_result.get_termination_status() == pdlp_termination_status_t::DualInfeasible) {
+        CUOPT_LOG_ERROR("PDLP detected dual infeasibility, continuing anyway!");
+        ls.lp_optimal_exists = false;
+      } else if (lp_result.get_termination_status() == pdlp_termination_status_t::TimeLimit) {
+        CUOPT_LOG_DEBUG(
+          "Initial LP run exceeded time limit, continuing solver with partial LP result!");
+        // note to developer, in debug mode the LP run might be too slow and it might cause PDLP
+        // not to bring variables within the bounds
+      }
+    }
+
+    // Hand the root relaxation off to branch and bound when we have a usable solution
+    // (sets root_crossover_solution_set_, releasing B&B's wait). When the root LP failed
+    // the wait is instead released above via set_root_concurrent_halt, and a staged
+    // dual-simplex solution is owned by B&B already, so neither needs this hand-off.
+    if (!use_staged_simplex_solution && root_lp_usable) {
+      auto& d_primal_solution = lp_result.get_primal_solution();
+      auto& d_dual_solution   = lp_result.get_dual_solution();
+      auto& d_reduced_costs   = lp_result.get_reduced_cost();
+
+      std::vector<f_t> host_primal(d_primal_solution.size());
+      std::vector<f_t> host_dual(d_dual_solution.size());
+      std::vector<f_t> host_reduced_costs(d_reduced_costs.size());
+      raft::copy(host_primal.data(),
+                 d_primal_solution.data(),
+                 d_primal_solution.size(),
+                 problem_ptr->handle_ptr->get_stream());
+      raft::copy(host_dual.data(),
+                 d_dual_solution.data(),
+                 d_dual_solution.size(),
+                 problem_ptr->handle_ptr->get_stream());
+      raft::copy(host_reduced_costs.data(),
+                 d_reduced_costs.data(),
+                 d_reduced_costs.size(),
+                 problem_ptr->handle_ptr->get_stream());
+      problem_ptr->handle_ptr->sync_stream();
+
+      // PDLP returns user-space objective (it applies objective_scaling_factor internally)
+      auto user_obj   = lp_result.get_objective_value();
+      auto solver_obj = problem_ptr->get_solver_obj_from_user_obj(user_obj);
+      auto iterations = lp_result.get_additional_termination_information().number_of_steps_taken;
+      auto method     = lp_result.get_additional_termination_information().solved_by;
+      // Set for the B&B (param4 expects solver space, param5 expects user space)
+      branch_and_bound.set_root_relaxation_solution(
+        host_primal, host_dual, host_reduced_costs, solver_obj, user_obj, iterations, method);
+    }
+
+    if (!use_staged_simplex_solution && root_lp_usable) {
+      // in case the pdlp returned var boudns that are out of bounds
+      clamp_within_var_bounds(lp_optimal_solution, problem_ptr, problem_ptr->handle_ptr);
+    }
+  }
+
+  if (ls.lp_optimal_exists) {
+    solution_t<i_t, f_t> lp_rounded_sol(*problem_ptr);
+    lp_rounded_sol.copy_new_assignment(lp_optimal_solution);
+    lp_rounded_sol.round_nearest(rng());
+    lp_rounded_sol.compute_feasibility();
+    population.add_solution(std::move(lp_rounded_sol));
+  }
+
+  if (check_b_b_preemption()) { return population.best_feasible(); }
+
+  if (context.settings.benchmark_info_ptr != nullptr) {
+    context.settings.benchmark_info_ptr->objective_of_initial_population =
+      population.best_feasible().get_user_objective();
+  }
+
+  generate_solution(timer.remaining_time(), false);
+  if (timer.check_time_limit()) {
+    population.add_external_solutions_to_population();
+    return population.best_feasible();
+  }
+  if (check_b_b_preemption()) {
+    population.add_external_solutions_to_population();
+    return population.best_feasible();
+  }
+
+  run_fp_alone();
+  population.add_external_solutions_to_population();
+  return population.best_feasible();
+};
+
+template <typename i_t, typename f_t>
+void diversity_manager_t<i_t, f_t>::diversity_step(i_t max_iterations_without_improvement)
+{
+  bool improved = true;
+  while (improved) {
+    int k    = max_iterations_without_improvement;
+    improved = false;
+    while (k-- > 0) {
+      if (check_b_b_preemption()) { return; }
+      auto new_sol_vector = population.get_external_solutions();
+      recombine_and_ls_with_all(new_sol_vector);
+      population.adjust_weights_according_to_best_feasible();
+      cuopt_assert(population.test_invariant(), "");
+      if (population.current_size() < 2) {
+        CUOPT_LOG_DEBUG("Population degenerated in diversity step");
+        return;
+      }
+      if (timer.check_time_limit()) return;
+      constexpr bool tournament = true;
+      auto [sol1, sol2]         = population.get_two_random(tournament);
+      cuopt_assert(population.test_invariant(), "");
+      auto [lp_offspring, offspring]        = recombine_and_local_search(sol1, sol2);
+      auto [inserted_pos_1, best_updated_1] = population.add_solution(std::move(lp_offspring));
+      auto [inserted_pos_2, best_updated_2] = population.add_solution(std::move(offspring));
+      if (best_updated_1 || best_updated_2) { recombine_stats.add_best_updated(); }
+      cuopt_assert(population.test_invariant(), "");
+      if ((inserted_pos_1 != -1 && inserted_pos_1 <= 2) ||
+          (inserted_pos_2 != -1 && inserted_pos_2 <= 2)) {
+        improved = true;
+        recombine_stats.print();
+        break;
+      }
+    }
+  }
+  recombine_stats.print();
+}
+
+template <typename i_t, typename f_t>
+void diversity_manager_t<i_t, f_t>::set_new_user_bound(f_t new_bound)
+{
+  stats.set_solution_bound(new_bound);
+}
+
+template <typename i_t, typename f_t>
+void diversity_manager_t<i_t, f_t>::recombine_and_ls_with_all(solution_t<i_t, f_t>& solution,
+                                                              bool add_only_feasible)
+{
+  raft::common::nvtx::range fun_scope("recombine_and_ls_with_all");
+  // if (population.population_hash_map.check_skip_solution(solution, 1)) { return; }
+  auto population_vector = population.population_to_vector();
+  for (auto& curr_sol : population_vector) {
+    if (check_integer_equal_on_indices(problem_ptr->integer_indices,
+                                       curr_sol.assignment,
+                                       solution.assignment,
+                                       problem_ptr->tolerances.integrality_tolerance,
+                                       problem_ptr->handle_ptr)) {
+      CUOPT_LOG_DEBUG("Skipping solution because it is equal to the given solution");
+      continue;
+    }
+    for (const auto recombiner_type : recombiner_t<i_t, f_t>::enabled_recombiners) {
+      if (check_b_b_preemption()) { return; }
+      if (curr_sol.get_feasible()) {
+        auto [offspring, lp_offspring] =
+          recombine_and_local_search(curr_sol, solution, recombiner_type);
+        if (!add_only_feasible || lp_offspring.get_feasible()) {
+          population.add_solution(std::move(lp_offspring));
+        }
+        if (!add_only_feasible || offspring.get_feasible()) {
+          population.add_solution(std::move(offspring));
+        }
+        if (timer.check_time_limit()) { return; }
+      }
+    }
+  }
+}
+
+template <typename i_t, typename f_t>
+void diversity_manager_t<i_t, f_t>::recombine_and_ls_with_all(
+  std::vector<solution_t<i_t, f_t>>& solutions, bool add_only_feasible)
+{
+  raft::common::nvtx::range fun_scope("recombine_and_ls_with_all");
+  if (solutions.size() > 0) {
+    CUOPT_LOG_DEBUG("Running recombiners on B&B solutions with size %lu", solutions.size());
+    // add all solutions because time limit might have been consumed and we might have exited before
+    for (auto& sol : solutions) {
+      cuopt_func_call(sol.test_feasibility(true));
+      population.add_solution(std::move(solution_t<i_t, f_t>(sol)));
+    }
+    for (auto& sol : solutions) {
+      if (timer.check_time_limit()) { return; }
+      solution_t<i_t, f_t> ls_solution(sol);
+      ls_config_t<i_t, f_t> ls_config;
+      run_local_search(ls_solution, population.weights, timer, ls_config);
+      if (timer.check_time_limit()) { return; }
+      // TODO try if running LP with integers fixed makes it feasible
+      if (ls_solution.get_feasible()) {
+        CUOPT_LOG_DEBUG("LS searched solution feasible, running recombiners!");
+        recombine_and_ls_with_all(ls_solution, add_only_feasible);
+      } else {
+        CUOPT_LOG_DEBUG("Given solution feasible, running recombiners!");
+        recombine_and_ls_with_all(sol, add_only_feasible);
+      }
+    }
+  }
+}
+
+template <typename i_t, typename f_t>
+void diversity_manager_t<i_t, f_t>::check_better_than_both(solution_t<i_t, f_t>& offspring,
+                                                           solution_t<i_t, f_t>& sol1,
+                                                           solution_t<i_t, f_t>& sol2)
+{
+  bool better_than_both = false;
+  if (sol1.get_feasible() && sol2.get_feasible()) {
+    better_than_both = offspring.get_objective() <
+                       (std::min(sol1.get_objective(), sol2.get_objective()) - OBJECTIVE_EPSILON);
+  } else if (sol1.get_feasible()) {
+    better_than_both = offspring.get_objective() < (sol1.get_objective() - OBJECTIVE_EPSILON);
+  } else if (sol2.get_feasible()) {
+    better_than_both = offspring.get_objective() < (sol2.get_objective() - OBJECTIVE_EPSILON);
+  } else {
+    better_than_both = offspring.get_feasible();
+  }
+  if (offspring.get_feasible() && better_than_both) {
+    context.settings.benchmark_info_ptr->last_improvement_after_recombination =
+      timer.elapsed_time();
+  }
+}
+
+template <typename i_t, typename f_t>
+std::pair<solution_t<i_t, f_t>, solution_t<i_t, f_t>>
+diversity_manager_t<i_t, f_t>::recombine_and_local_search(solution_t<i_t, f_t>& sol1,
+                                                          solution_t<i_t, f_t>& sol2,
+                                                          recombiner_enum_t recombiner_type)
+{
+  raft::common::nvtx::range fun_scope("recombine_and_local_search");
+  CUOPT_LOG_DEBUG("Recombining sol cost:feas %f : %d and %f : %d",
+                  sol1.get_quality(population.weights),
+                  sol1.get_feasible(),
+                  sol2.get_quality(population.weights),
+                  sol2.get_feasible());
+  double best_objective_of_parents  = std::min(sol1.get_objective(), sol2.get_objective());
+  bool at_least_one_parent_feasible = sol1.get_feasible() || sol2.get_feasible();
+  // randomly choose among 3 recombiners
+  auto [offspring, success] = recombine(sol1, sol2, recombiner_type);
+  if (!success) {
+    // add the attempt
+    mab_recombiner.add_mab_reward(mab_recombiner.last_chosen_option,
+                                  std::numeric_limits<double>::lowest(),
+                                  std::numeric_limits<double>::lowest(),
+                                  std::numeric_limits<double>::max(),
+                                  recombiner_work_normalized_reward_t(0.0));
+    return std::make_pair(solution_t<i_t, f_t>(sol1), solution_t<i_t, f_t>(sol2));
+  }
+  cuopt_assert(population.test_invariant(), "");
+  cuopt_func_call(offspring.test_variable_bounds(false));
+  CUOPT_LOG_DEBUG("Recombiner offspring sol cost:feas %f : %d",
+                  offspring.get_quality(population.weights),
+                  offspring.get_feasible());
+  cuopt_assert(offspring.test_number_all_integer(), "All must be integers before LS");
+  bool feasibility_before = offspring.get_feasible();
+  ls_config_t<i_t, f_t> ls_config;
+  ls_config.best_objective_of_parents    = best_objective_of_parents;
+  ls_config.at_least_one_parent_feasible = at_least_one_parent_feasible;
+  success = this->run_local_search(offspring, population.weights, timer, ls_config);
+  if (!success) {
+    // add the attempt
+    mab_recombiner.add_mab_reward(mab_recombiner.last_chosen_option,
+                                  std::numeric_limits<double>::lowest(),
+                                  std::numeric_limits<double>::lowest(),
+                                  std::numeric_limits<double>::max(),
+                                  recombiner_work_normalized_reward_t(0.0));
+    return std::make_pair(solution_t<i_t, f_t>(sol1), solution_t<i_t, f_t>(sol2));
+  }
+  cuopt_assert(offspring.test_number_all_integer(), "All must be integers after LS");
+  cuopt_assert(population.test_invariant(), "");
+  offspring.compute_feasibility();
+  CUOPT_LOG_DEBUG("After LS offspring sol cost:feas %f : %d",
+                  offspring.get_quality(population.weights),
+                  offspring.get_feasible());
+  cuopt_assert(population.test_invariant(), "");
+  // run LP with the vars
+  solution_t<i_t, f_t> lp_offspring(offspring);
+  cuopt_assert(population.test_invariant(), "");
+  cuopt_assert(lp_offspring.test_number_all_integer(), "All must be integers before LP");
+  f_t lp_run_time = offspring.get_feasible() ? diversity_config.lp_run_time_if_feasible
+                                             : diversity_config.lp_run_time_if_infeasible;
+  lp_run_time     = std::min(lp_run_time, timer.remaining_time());
+  relaxed_lp_settings_t lp_settings;
+  lp_settings.time_limit              = lp_run_time;
+  lp_settings.tolerance               = context.settings.tolerances.absolute_tolerance;
+  lp_settings.return_first_feasible   = false;
+  lp_settings.save_state              = true;
+  lp_settings.per_constraint_residual = true;
+  run_lp_with_vars_fixed(*lp_offspring.problem_ptr,
+                         lp_offspring,
+                         lp_offspring.problem_ptr->integer_indices,
+                         lp_settings,
+                         &ls.constraint_prop.bounds_update,
+                         true /* check fixed assignment is feasible */,
+                         true /* use integer fixed problem */);
+  cuopt_assert(population.test_invariant(), "");
+  cuopt_assert(lp_offspring.test_number_all_integer(), "All must be integers after LP");
+  f_t lp_qual = lp_offspring.get_quality(population.weights);
+  CUOPT_LOG_DEBUG("After LP offspring sol cost:feas %f : %d", lp_qual, lp_offspring.get_feasible());
+  f_t offspring_qual = std::min(offspring.get_quality(population.weights), lp_qual);
+  recombine_stats.update_improve_stats(
+    offspring_qual, sol1.get_quality(population.weights), sol2.get_quality(population.weights));
+  f_t best_quality_of_parents =
+    std::min(sol1.get_quality(population.weights), sol2.get_quality(population.weights));
+  mab_recombiner.add_mab_reward(
+    mab_recombiner.last_chosen_option,
+    best_quality_of_parents,
+    population.best().get_quality(population.weights),
+    offspring_qual,
+    recombiner_work_normalized_reward_t(recombine_stats.get_last_recombiner_time()));
+  mab_ls.add_mab_reward(mab_ls_config_t<i_t, f_t>::last_ls_mab_option,
+                        best_quality_of_parents,
+                        population.best_feasible().get_quality(population.weights),
+                        offspring_qual,
+                        ls_work_normalized_reward_t(mab_ls_config_t<i_t, f_t>::last_lm_config));
+  if (context.settings.benchmark_info_ptr != nullptr) {
+    check_better_than_both(offspring, sol1, sol2);
+    check_better_than_both(lp_offspring, sol1, sol2);
+  }
+  return std::make_pair(std::move(offspring), std::move(lp_offspring));
+}
+
+template <typename i_t, typename f_t>
+std::pair<solution_t<i_t, f_t>, bool> diversity_manager_t<i_t, f_t>::recombine(
+  solution_t<i_t, f_t>& a, solution_t<i_t, f_t>& b, recombiner_enum_t recombiner_type)
+{
+  recombiner_enum_t recombiner;
+  i_t selected_index = -1;
+  if (run_only_ls_recombiner) {
+    recombiner = recombiner_enum_t::LINE_SEGMENT;
+  } else if (run_only_bp_recombiner) {
+    recombiner = recombiner_enum_t::BOUND_PROP;
+  } else if (run_only_fp_recombiner) {
+    recombiner = recombiner_enum_t::FP;
+  } else if (run_only_sub_mip_recombiner) {
+    recombiner = recombiner_enum_t::SUB_MIP;
+  } else {
+    // only run the given recombiner unless it is defult
+    if (recombiner_type == recombiner_enum_t::SIZE) {
+      selected_index = mab_recombiner.select_mab_option();
+      recombiner     = recombiner_t<i_t, f_t>::enabled_recombiners[selected_index];
+    } else {
+      recombiner = recombiner_type;
+      auto it    = std::find(recombiner_t<i_t, f_t>::enabled_recombiners.begin(),
+                          recombiner_t<i_t, f_t>::enabled_recombiners.end(),
+                          recombiner_type);
+      selected_index =
+        static_cast<i_t>(std::distance(recombiner_t<i_t, f_t>::enabled_recombiners.begin(), it));
+      if (it == recombiner_t<i_t, f_t>::enabled_recombiners.end()) {
+        CUOPT_LOG_DEBUG("Recombiner not enabled; falling back to index 0");
+        selected_index = 0;
+      }
+    }
+  }
+  mab_recombiner.set_last_chosen_option(selected_index);
+  recombine_stats.add_attempt((recombiner_enum_t)recombiner);
+  recombine_stats.start_recombiner_time();
+  // Refactored code using a switch statement
+  switch (recombiner) {
+    case recombiner_enum_t::BOUND_PROP: {
+      auto [sol, success] = bound_prop_recombiner.recombine(a, b, population.weights);
+      recombine_stats.stop_recombiner_time();
+      if (success) { recombine_stats.add_success(); }
+      return std::make_pair(sol, success);
+    }
+    case recombiner_enum_t::FP: {
+      auto [sol, success] = fp_recombiner.recombine(a, b, population.weights);
+      recombine_stats.stop_recombiner_time();
+      if (success) { recombine_stats.add_success(); }
+      return std::make_pair(sol, success);
+    }
+    case recombiner_enum_t::LINE_SEGMENT: {
+      auto [sol, success] = line_segment_recombiner.recombine(a, b, population.weights);
+      recombine_stats.stop_recombiner_time();
+      if (success) { recombine_stats.add_success(); }
+      return std::make_pair(sol, success);
+    }
+    case recombiner_enum_t::SUB_MIP: {
+      auto [sol, success] = sub_mip_recombiner.recombine(a, b, population.weights);
+      recombine_stats.stop_recombiner_time();
+      if (success) { recombine_stats.add_success(); }
+      return std::make_pair(sol, success);
+    }
+    case recombiner_enum_t::SIZE: {
+      CUOPT_LOG_ERROR("Invalid or unhandled recombiner type: %d", recombiner);
+      return std::make_pair(solution_t<i_t, f_t>(a), false);
+    }
+  }
+  CUOPT_LOG_ERROR("Invalid or unhandled recombiner type: %d", recombiner);
+  return std::make_pair(solution_t<i_t, f_t>(a), false);
+}
+
+template <typename i_t, typename f_t>
+void diversity_manager_t<i_t, f_t>::set_simplex_solution(const std::vector<f_t>& solution,
+                                                         const std::vector<f_t>& dual_solution,
+                                                         f_t objective)
+{
+  CUOPT_LOG_DEBUG("Setting simplex solution with objective %f", objective);
+  std::lock_guard<std::mutex> lock(relaxed_solution_mutex);
+  global_concurrent_halt = 1;
+  cuopt_assert(lp_optimal_solution.size() == solution.size(), "Assignment size mismatch");
+  cuopt_assert(problem_ptr->n_constraints == dual_solution.size(), "Dual assignment size mismatch");
+  staged_simplex_solution      = solution;
+  staged_simplex_dual_solution = dual_solution;
+  staged_simplex_objective     = objective;
+  simplex_solution_exists.store(true, std::memory_order_release);
+  CUOPT_LOG_DEBUG("Staged simplex solution and requested concurrent halt");
+}
+
+#if MIP_INSTANTIATE_FLOAT
+template class diversity_manager_t<int, float>;
+#endif
+
+#if MIP_INSTANTIATE_DOUBLE
+template class diversity_manager_t<int, double>;
+#endif
+
+}  // namespace cuopt::mathematical_optimization::mip
