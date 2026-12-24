@@ -1,0 +1,88 @@
+/*
+ *  Main authors:
+ *     Christian Schulte <schulte@gecode.dev>
+ *
+ *  Copyright:
+ *     Christian Schulte, 2003
+ *
+ *  This file is part of Gecode, the generic constraint
+ *  development environment:
+ *     http://www.gecode.dev
+ *
+ *  Permission is hereby granted, free of charge, to any person obtaining
+ *  a copy of this software and associated documentation files (the
+ *  "Software"), to deal in the Software without restriction, including
+ *  without limitation the rights to use, copy, modify, merge, publish,
+ *  distribute, sublicense, and/or sell copies of the Software, and to
+ *  permit persons to whom the Software is furnished to do so, subject to
+ *  the following conditions:
+ *
+ *  The above copyright notice and this permission notice shall be
+ *  included in all copies or substantial portions of the Software.
+ *
+ *  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ *  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ *  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ *  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ *  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ *  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ *  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ *
+ */
+
+namespace Gecode::Int::ViewValGraph {
+
+    forceinline
+    BiLink::BiLink() {
+        _prev = this;
+        _next = this;
+    }
+
+    forceinline BiLink*
+    BiLink::prev() const {
+        return _prev;
+    }
+    forceinline BiLink*
+    BiLink::next() const {
+        return _next;
+    }
+    forceinline void
+    BiLink::prev(BiLink* l) {
+        _prev = l;
+    }
+    forceinline void
+    BiLink::next(BiLink* l) {
+        _next = l;
+    }
+
+    forceinline void
+    BiLink::add(BiLink* l) {
+        l->_prev = this;
+        l->_next = _next;
+        _next->_prev = l;
+        _next = l;
+    }
+    forceinline void
+    BiLink::unlink() {
+        BiLink* p = _prev;
+        BiLink* n = _next;
+        p->_next = n;
+        n->_prev = p;
+    }
+
+    forceinline void
+    BiLink::mark() {
+        _next = nullptr;
+    }
+    forceinline bool
+    BiLink::marked() const {
+        return _next == nullptr;
+    }
+    forceinline bool
+    BiLink::empty() const {
+        return _prev == this;
+    }
+
+} // namespace Gecode::Int::ViewValGraph
+
+// STATISTICS: int-prop

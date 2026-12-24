@@ -1,0 +1,211 @@
+/*
+ *  Main authors:
+ *     Christian Schulte <schulte@gecode.dev>
+ *     Guido Tack <tack@gecode.dev>
+ *
+ *  Copyright:
+ *     Guido Tack, 2004
+ *     Christian Schulte, 2005
+ *
+ *  This file is part of Gecode, the generic constraint
+ *  development environment:
+ *     http://www.gecode.dev
+ *
+ *  Permission is hereby granted, free of charge, to any person obtaining
+ *  a copy of this software and associated documentation files (the
+ *  "Software"), to deal in the Software without restriction, including
+ *  without limitation the rights to use, copy, modify, merge, publish,
+ *  distribute, sublicense, and/or sell copies of the Software, and to
+ *  permit persons to whom the Software is furnished to do so, subject to
+ *  the following conditions:
+ *
+ *  The above copyright notice and this permission notice shall be
+ *  included in all copies or substantial portions of the Software.
+ *
+ *  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ *  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ *  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ *  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ *  LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ *  OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ *  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ *
+ */
+
+namespace Gecode::Iter::Ranges {
+
+    /**
+     * \brief Range iterator for computing the complement (described by template arguments)
+     *
+     * The complement is computed with respect to a given universe set
+     * provided as template arguments (\a UMIN ... \a UMAX). The universe
+     * must always be a superset!
+     *
+     * \ingroup FuncIterRanges
+     */
+
+    template <int UMIN, int UMAX, class I>
+    class Compl : public MinMax {
+    protected:
+        /// Iterator to compute complement for
+        I i;
+        /// Initialize
+        void start();
+
+    public:
+        /// \name Constructors and initialization
+        //@{
+        /// Default constructor
+        Compl() = default;
+        /// Initialize with iterator \a i
+        Compl(I& i);
+        /// Initialize with iterator \a i
+        void init(I& i);
+        //@}
+
+        /// \name Iteration control
+        //@{
+        /// Move iterator to next range (if possible)
+        void operator++();
+        //@}
+    };
+
+    /**
+     * \brief Range iterator for computing the complement (described by values)
+     *
+     * The complement is computed with respect to a given universe set
+     * provided as arguments upon initialization. The universe
+     * must always be a superset!
+     *
+     * \ingroup FuncIterRanges
+     */
+
+    template <class I>
+    class ComplVal : public MinMax {
+    protected:
+        /// Values describing the universe set
+        int universe_min, universe_max;
+        /// Iterator to compute complement for
+        I i;
+        /// Initialize
+        void start();
+
+    public:
+        /// \name Constructors and initialization
+        //@{
+        /// Default constructor
+        ComplVal() = default;
+        /// Initialize with iterator \a i
+        ComplVal(int umin, int umax, I& i);
+        /// Initialize with iterator \a i
+        void init(int umin, int umax, I& i);
+        //@}
+
+        /// \name Iteration control
+        //@{
+        /// Move iterator to next range (if possible)
+        void operator++();
+        //@}
+    };
+
+    template <int UMIN, int UMAX, class I>
+    forceinline void
+    Compl<UMIN, UMAX, I>::start() {
+        if (i()) {
+            assert((i.min() >= UMIN) && (i.max() <= UMAX));
+            if (i.min() > UMIN) {
+                mi = UMIN;
+                ma = i.min() - 1;
+            } else if (i.max() < UMAX) {
+                mi = i.max() + 1;
+                ++i;
+                ma = i() ? (i.min() - 1) : UMAX;
+            } else {
+                finish();
+            }
+        } else {
+            mi = UMIN;
+            ma = UMAX;
+        }
+    }
+
+    template <int UMIN, int UMAX, class I>
+    forceinline
+    Compl<UMIN, UMAX, I>::Compl(I& i0)
+        : i(i0) {
+        start();
+    }
+
+    template <int UMIN, int UMAX, class I>
+    forceinline void
+    Compl<UMIN, UMAX, I>::init(I& i0) {
+        i = i0;
+        start();
+    }
+
+    template <int UMIN, int UMAX, class I>
+    forceinline void
+    Compl<UMIN, UMAX, I>::operator++() {
+        assert(!i() || (i.max() <= UMAX));
+        if (i() && (i.max() < UMAX)) {
+            mi = i.max() + 1;
+            ++i;
+            ma = i() ? (i.min() - 1) : UMAX;
+        } else {
+            finish();
+        }
+    }
+
+    template <class I>
+    forceinline void
+    ComplVal<I>::start() {
+        if (i()) {
+            assert((i.min() >= universe_min) && (i.max() <= universe_max));
+            if (i.min() > universe_min) {
+                mi = universe_min;
+                ma = i.min() - 1;
+            } else if (i.max() < universe_max) {
+                mi = i.max() + 1;
+                ++i;
+                ma = i() ? (i.min() - 1) : universe_max;
+            } else {
+                finish();
+            }
+        } else {
+            mi = universe_min;
+            ma = universe_max;
+        }
+    }
+
+    template <class I>
+    forceinline
+    ComplVal<I>::ComplVal(int umin, int umax, I& i0)
+        : universe_min(umin), universe_max(umax), i(i0) {
+        start();
+    }
+
+    template <class I>
+    forceinline void
+    ComplVal<I>::init(int umin, int umax, I& i0) {
+        universe_min = umin;
+        universe_max = umax;
+        i = i0;
+        start();
+    }
+
+    template <class I>
+    forceinline void
+    ComplVal<I>::operator++() {
+        assert(!i() || (i.max() <= universe_max));
+        if (i() && (i.max() < universe_max)) {
+            mi = i.max() + 1;
+            ++i;
+            ma = i() ? (i.min() - 1) : universe_max;
+        } else {
+            finish();
+        }
+    }
+
+} // namespace Gecode::Iter::Ranges
+
+// STATISTICS: iter-any

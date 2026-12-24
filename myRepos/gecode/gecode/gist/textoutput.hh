@@ -1,0 +1,70 @@
+/*
+ *  Main authors:
+ *     Guido Tack <tack@gecode.dev>
+ *
+ *  Copyright:
+ *     Guido Tack, 2006
+ *
+ *  This file is part of Gecode, the generic constraint
+ *  development environment:
+ *     http://www.gecode.dev
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ *
+ */
+
+#ifndef GECODE_GIST_TEXTOUTPUT_HH
+#define GECODE_GIST_TEXTOUTPUT_HH
+
+#include <QMainWindow>
+#include <QTextEdit>
+
+namespace Gecode::Gist {
+    /// \brief Window with associated ostream, used for inspecting %Gist nodes
+    class TextOutputI : public QMainWindow {
+        Q_OBJECT
+    private:
+        /// Action used for toggling stay-on-top behavior
+        QAction* stay_on_top;
+        /// The QTextEditor used for text display
+        QTextEdit* editor;
+        /// The ostream that prints to the editor
+        std::ostream* os;
+
+    public:
+        /// Constructor
+        TextOutputI(const std::string& name, QWidget* parent = nullptr);
+        /// Destructor
+        ~TextOutputI() override;
+        /// Return stream that prints to the text display
+        std::ostream& get_stream();
+        /// Add html string \a s to the output
+        void insert_html(const QString& s);
+        /// Flush output
+        void flush();
+    protected Q_SLOTS:
+        void change_stay_on_top();
+    };
+
+} // namespace Gecode::Gist
+
+#endif
+
+// STATISTICS: gist-any
