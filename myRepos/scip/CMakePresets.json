@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "mip",
+      "description": "Default configuration for compiling SCIP as a MIP solver (requires LP solver selected with LPS)",
+      "cacheVariables": {
+        "AUTOBUILD": "Off",
+        "IPOPT": "Off",
+        "PAPILO": "auto",
+        "SYM": "snauty",
+        "LTO": "On"
+      }
+    },
+    {
+      "name": "minimal",
+      "description": "Minimal built-in configuration",
+      "cacheVariables": {
+        "IPOPT": "Off",
+        "PAPILO": "Off",
+        "ZIMPL": "Off",
+        "READLINE": "Off",
+        "ZLIB": "Off",
+        "GMP": "Off",
+        "MPFR": "Off",
+        "EXACTSOLVE": "Off",
+        "LPS": "none",
+        "LPSEXACT": "none"
+      }
+    },
+    {
+      "name": "interface",
+      "description": "User interface configuration",
+      "cacheVariables": {
+        "CHECKSTAGE": "On",
+        "CHECKNAME": "On",
+        "LTO": "On"
+      }
+    }
+  ]
+}
