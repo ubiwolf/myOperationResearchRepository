@@ -1,0 +1,356 @@
+[#vrpQuarkusQuickStartDomainModel]
+= Model the domain objects
+:imagesdir: ../..
+
+Your goal is to assign each visit to a vehicle, in the order that vehicle services them.
+You will create these classes:
+
+image::quickstart/vehicle-routing/vehicleRoutingClassDiagramPure.png[]
+
+== Location
+
+Every location in the model, whether a vehicle's home location or a visit's destination,
+is an `ai.timefold.solver.service.maps.definition.api.model.Location`.
+This interface comes with the `timefold-solver-service-with-maps` dependency, so you do not create it yourself.
+
+A `Location` holds a latitude and a longitude.
+Its `getTravelTimeTo(Location)` method returns the driving time to another location.
+That driving time comes from a travel time matrix that the xref:#vrpQuarkusQuickStartMapService[map service] builds before solving starts.
+You never compute distances in your own code.
+
+== Vehicle
+
+`Vehicle` has a route of visits to make.
+Each vehicle has a specific departure time and starting location.
+It returns to its home location after completing the route and has a maximum capacity that must not be exceeded.
+
+During solving, Timefold Solver updates the `visits` field of the `Vehicle` class to assign a list of visits.
+Because Timefold Solver changes this field, `Vehicle` is a xref:domain-modeling/modeling-planning-problems.adoc#planningEntity[_planning entity_]:
+
+image::quickstart/vehicle-routing/vehicleRoutingClassDiagramAnnotated.png[]
+
+Based on the diagram, the `visits` field is a genuine variable that changes during the solving process.
+To ensure that Timefold Solver recognizes it as a xref:domain-modeling/modeling-planning-problems.adoc#planningListVariable[sequence of connected variables],
+the field must have an `@PlanningListVariable` annotation indicating that the solver can distribute a subset of the
+available visits to it.
+The objective is to create an ordered route for each vehicle.
+
+`allowsUnassignedValues = true` lets the solver leave a visit off every route.
+When the fleet cannot service every visit, for example because it lacks capacity, the solver still produces a plan.
+The plan leaves out the visits that do not fit, instead of breaking a hard constraint to squeeze them in.
+
+Create the `src/main/java/org/acme/vehiclerouting/domain/Vehicle.java` class:
+
+[source,java,options="nowrap"]
+----
+package org.acme.vehiclerouting.domain;
+
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import ai.timefold.solver.core.api.domain.common.PlanningId;
+import ai.timefold.solver.core.api.domain.entity.PlanningEntity;
+import ai.timefold.solver.core.api.domain.variable.PlanningListVariable;
+import ai.timefold.solver.service.maps.definition.api.model.Location;
+
+@PlanningEntity
+public class Vehicle {
+
+    @PlanningId
+    private String id;
+    private int capacity;
+    private Location homeLocation;
+    private OffsetDateTime departureTime;
+
+    /**
+     * The route of this vehicle: the visits it services, in the order it services them. The
+     * assignment <em>is</em> this list, so a visit that appears in no vehicle's list is unassigned.
+     */
+    @PlanningListVariable(allowsUnassignedValues = true)
+    private List<Visit> visits;
+
+    public Vehicle() {
+    }
+
+    public Vehicle(String id, int capacity, Location homeLocation, OffsetDateTime departureTime) {
+        this.id = id;
+        this.capacity = capacity;
+        this.homeLocation = homeLocation;
+        this.departureTime = departureTime;
+        this.visits = new ArrayList<>();
+    }
+
+    /**
+     * @return the demand of the whole route, 0 when it has no visits
+     */
+    public int getTotalDemand() {
+        int totalDemand = 0;
+        for (int i = 0; i < visits.size(); i++) {
+            totalDemand += visits.get(i).getDemand();
+        }
+        return totalDemand;
+    }
+
+    /**
+     * @return the driving time of the whole route, home location to home location, in seconds;
+     *         0 while it is not computed yet
+     */
+    public long getTotalDrivingTimeSeconds() {
+        if (visits.isEmpty()) {
+            return 0;
+        }
+
+        Visit lastVisit = visits.get(visits.size() - 1);
+        Long cumulativeDrivingTime = lastVisit.getCumulativeDrivingTimeSeconds();
+        if (cumulativeDrivingTime == null) {
+            return 0;
+        }
+        return cumulativeDrivingTime + lastVisit.getLocation().getTravelTimeTo(homeLocation).seconds();
+    }
+
+    /**
+     * @return the time this vehicle is back at its home location, or its departure time when it has
+     *         no visits to make; null while the timings of its last visit are not computed yet
+     */
+    public OffsetDateTime arrivalTime() {
+        if (visits.isEmpty()) {
+            return departureTime;
+        }
+
+        Visit lastVisit = visits.get(visits.size() - 1);
+        OffsetDateTime lastDepartureTime = lastVisit.getDepartureTime();
+        if (lastDepartureTime == null) {
+            return null;
+        }
+        return lastDepartureTime.plusSeconds(lastVisit.getLocation().getTravelTimeTo(homeLocation).seconds());
+    }
+
+    // Getters, setters, equals() and hashCode() (based on id) excluded
+
+    @Override
+    public String toString() {
+        return id;
+    }
+}
+----
+
+The `Vehicle` class has an `@PlanningEntity` annotation,
+so Timefold Solver knows that this class changes during solving because it contains one or more planning variables.
+
+Notice the `toString()` method keeps the output short,
+so it is easier to read Timefold Solver's `DEBUG` or `TRACE` log.
+
+[NOTE]
+====
+Determining the `@PlanningListVariable` fields for an arbitrary constraint solving use case
+is often challenging the first time.
+Read xref:domain-modeling/domain-modeling.adoc#domainModelingGuide[the domain modeling guidelines] to avoid common pitfalls.
+====
+
+== Visit
+
+The `Visit` class represents a delivery that needs to be made by vehicles.
+A visit includes a destination location, a delivery time window represented by `[minStartTime, maxEndTime]`,
+a demand that needs to be fulfilled by the vehicle, and a service duration time.
+
+The `Visit` class has an `@PlanningEntity` annotation
+but no genuine variables, so it is called a xref:domain-modeling/modeling-planning-problems.adoc#shadowVariable[shadow entity].
+
+Create the `src/main/java/org/acme/vehiclerouting/domain/Visit.java` class:
+
+[source,java,options="nowrap"]
+----
+package org.acme.vehiclerouting.domain;
+
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
+
+import ai.timefold.solver.core.api.domain.common.PlanningId;
+import ai.timefold.solver.core.api.domain.entity.PlanningEntity;
+import ai.timefold.solver.core.api.domain.variable.InverseRelationShadowVariable;
+import ai.timefold.solver.core.api.domain.variable.PreviousElementShadowVariable;
+import ai.timefold.solver.core.api.domain.variable.ShadowSources;
+import ai.timefold.solver.core.api.domain.variable.ShadowVariable;
+import ai.timefold.solver.service.maps.definition.api.model.Location;
+
+@PlanningEntity
+public class Visit {
+
+    @PlanningId
+    private String id;
+    private String name;
+    private Location location;
+    private int demand;
+    private OffsetDateTime minStartTime;
+    private OffsetDateTime maxEndTime;
+    private Duration serviceDuration;
+
+    @InverseRelationShadowVariable(sourceVariableName = "visits")
+    private Vehicle vehicle;
+    @PreviousElementShadowVariable(sourceVariableName = "visits")
+    private Visit previousVisit;
+    @ShadowVariable(supplierName = "timingsSupplier")
+    private Timings timings;
+
+    public Visit() {
+    }
+
+    public Visit(String id, String name, Location location, int demand,
+            OffsetDateTime minStartTime, OffsetDateTime maxEndTime, Duration serviceDuration) {
+        this.id = id;
+        this.name = name;
+        this.location = location;
+        this.demand = demand;
+        this.minStartTime = minStartTime;
+        this.maxEndTime = maxEndTime;
+        this.serviceDuration = serviceDuration;
+    }
+
+    /**
+     * Computes the arrival, start service and departure time, and the driving time so far, in one go:
+     * they are all derived from the same predecessor's timings, so a single supplier keeps them consistent.
+     *
+     * @return null while this visit is unassigned or its predecessor is not timed yet
+     */
+    @ShadowSources({ "vehicle", "previousVisit.timings" })
+    public Timings timingsSupplier() {
+        if (previousVisit == null && vehicle == null) {
+            return null;
+        }
+        OffsetDateTime previousDepartureTime =
+                previousVisit == null ? vehicle.getDepartureTime() : previousVisit.getDepartureTime();
+        if (previousDepartureTime == null) {
+            return null;
+        }
+        long drivingTimeSeconds = getDrivingTimeSecondsFromPreviousStandstill();
+        long previousCumulativeDrivingTimeSeconds =
+                previousVisit == null ? 0 : previousVisit.getCumulativeDrivingTimeSeconds();
+        var arrivalTime = previousDepartureTime.plusSeconds(drivingTimeSeconds);
+        var startServiceTime = arrivalTime.isBefore(minStartTime) ? minStartTime : arrivalTime;
+        return new Timings(arrivalTime, startServiceTime, startServiceTime.plus(serviceDuration),
+                previousCumulativeDrivingTimeSeconds + drivingTimeSeconds);
+    }
+
+    public OffsetDateTime getArrivalTime() {
+        return timings == null ? null : timings.arrivalTime();
+    }
+
+    public OffsetDateTime getStartServiceTime() {
+        return timings == null ? null : timings.startServiceTime();
+    }
+
+    public OffsetDateTime getDepartureTime() {
+        return timings == null ? null : timings.departureTime();
+    }
+
+    /**
+     * @return the driving time from the vehicle's home location up to this visit, in seconds,
+     *         or null while this visit is not timed yet
+     */
+    public Long getCumulativeDrivingTimeSeconds() {
+        return timings == null ? null : timings.cumulativeDrivingTimeSeconds();
+    }
+
+    public boolean isAssigned() {
+        return vehicle != null;
+    }
+
+    public boolean isServiceFinishedAfterMaxEndTime() {
+        var serviceStart = getStartServiceTime();
+        return serviceStart != null
+                && serviceStart.plus(serviceDuration).isAfter(maxEndTime);
+    }
+
+    public long getServiceFinishedDelayInMinutes() {
+        var departureTime = getDepartureTime();
+        if (departureTime == null) {
+            return 0;
+        }
+        return roundDurationToNextOrEqualMinutes(Duration.between(maxEndTime, departureTime));
+    }
+
+    private static long roundDurationToNextOrEqualMinutes(Duration duration) {
+        var remainder = duration.minus(duration.truncatedTo(ChronoUnit.MINUTES));
+        var minutes = duration.toMinutes();
+        if (remainder.equals(Duration.ZERO)) {
+            return minutes;
+        }
+        return minutes + 1;
+    }
+
+    public long getDrivingTimeSecondsFromPreviousStandstill() {
+        if (vehicle == null) {
+            throw new IllegalStateException(
+                    "This method must not be called when the shadow variables are not initialized yet.");
+        }
+        if (previousVisit == null) {
+            return vehicle.getHomeLocation().getTravelTimeTo(location).seconds();
+        }
+        return previousVisit.getLocation().getTravelTimeTo(location).seconds();
+    }
+
+    /**
+     * @return the same driving time as {@link #getDrivingTimeSecondsFromPreviousStandstill()}, but
+     *         null instead of an exception while this visit is still unassigned
+     */
+    public Long getDrivingTimeSecondsFromPreviousStandstillOrNull() {
+        if (vehicle == null) {
+            return null;
+        }
+        return getDrivingTimeSecondsFromPreviousStandstill();
+    }
+
+    // Getters, setters, equals() and hashCode() (based on id) excluded
+
+    @Override
+    public String toString() {
+        return id;
+    }
+
+    /**
+     * The times at which this visit is serviced, all derived from the route this visit is in.
+     *
+     * @param cumulativeDrivingTimeSeconds the driving time from the vehicle's home location up to this visit
+     */
+    public record Timings(OffsetDateTime arrivalTime, OffsetDateTime startServiceTime,
+            OffsetDateTime departureTime, long cumulativeDrivingTimeSeconds) {
+    }
+}
+----
+
+The fields `vehicle`, `previousVisit` and `timings` are
+xref:domain-modeling/modeling-planning-problems.adoc#shadowVariable[shadow variables].
+Timefold Solver updates them automatically whenever the `visits` list of a vehicle changes.
+
+The field `vehicle` has an `@InverseRelationShadowVariable` annotation,
+creating a bi-directional relationship with the `Vehicle`.
+It holds a reference to the `Vehicle` where the visit is scheduled, or `null` if the visit is unassigned.
+Let's say the visit `Ann` was scheduled to the vehicle `V1` during the solving process.
+The field then holds a reference to `V1`.
+
+The field `previousVisit` is annotated with `@PreviousElementShadowVariable`.
+The solver will update this field with a reference of the visit preceding the current visit instance.
+Assuming that vehicle `V1` is assigned the visits of `Ann`, `Beth`, and `Carl`,
+the `previousVisit` field will be filled with `Ann` for the visit of `Beth`.
+
+NOTE: `@NextElementShadowVariable` also exists, which can be used to get a reference to the successor element.
+
+The `timings` field is a xref:domain-modeling/modeling-planning-problems.adoc#customShadowVariable[custom shadow variable].
+`@ShadowVariable(supplierName = "timingsSupplier")` tells Timefold Solver to compute it with the `timingsSupplier()` method.
+`@ShadowSources` on that method lists what the result depends on: the `vehicle` of this visit and the `timings` of the previous visit.
+Whenever one of those changes, Timefold Solver recalculates the `timings` of this visit, and in turn those of every visit after it on the route.
+
+The arrival time, the start of service and the departure time all derive from the departure time of the previous stop.
+So the `Timings` record computes them together, in a single shadow variable
+(see xref:domain-modeling/modeling-planning-problems.adoc#customShadowVariableMultipleVariables[updating multiple fields at once]).
+A vehicle that arrives before `minStartTime` waits, so servicing starts at `minStartTime` rather than at the arrival time.
+`Timings` also keeps the cumulative driving time: the driving time from the vehicle's home location up to this visit.
+It adds the driving time from the previous stop to the cumulative driving time of the previous visit,
+so it builds on the same `previousVisit.timings` source.
+
+Because every visit carries the cumulative driving time, the last visit on a route holds the driving time of the whole route.
+That is why `Vehicle.getTotalDrivingTimeSeconds()` only looks at the last visit
+instead of looping over the entire route.
+`getTotalDrivingTimeSeconds()` still adds the drive from the last visit back to the home location.
