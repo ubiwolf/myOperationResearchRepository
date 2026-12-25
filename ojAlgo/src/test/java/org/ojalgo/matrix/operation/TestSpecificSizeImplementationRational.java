@@ -1,0 +1,128 @@
+/*
+ * Copyright 1997-2026 Optimatika
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.ojalgo.matrix.operation;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.ojalgo.TestUtils;
+import org.ojalgo.matrix.store.GenericStore;
+import org.ojalgo.matrix.store.MatrixStore;
+import org.ojalgo.random.Normal;
+import org.ojalgo.scalar.RationalNumber;
+import org.ojalgo.type.context.NumberContext;
+
+/**
+ * Verify that the various specific-size implementations produce the same results as the general
+ * implementation (for various shapes).
+ */
+public class TestSpecificSizeImplementationRational {
+
+    private static final NumberContext ACCURACY_P64 = NumberContext.of(12, 14);
+
+    static final int[] DIMS = new int[] { 1, 10, 100 };
+
+    @BeforeEach
+    public void configure() {
+        MatrixOperation.setAllOperationThresholds(50);
+    }
+
+    @Test
+    public void testMultiplyBoth() {
+
+        for (int m : DIMS) {
+            for (int c : DIMS) {
+                for (int n : DIMS) {
+
+                    GenericStore<RationalNumber> left = GenericStore.Q128.makeFilled(m, c, Normal.standard());
+                    GenericStore<RationalNumber> right = GenericStore.Q128.makeFilled(c, n, Normal.standard());
+                    GenericStore<RationalNumber> expected = GenericStore.Q128.make(m, n);
+                    GenericStore<RationalNumber> actual = GenericStore.Q128.make(m, n);
+
+                    MultiplyBoth.fillMxN_G(expected, left, c, right);
+                    MultiplyBoth.Generic<RationalNumber> generic = MultiplyBoth.newGeneric(m, n);
+                    generic.invoke(actual, left, c, right);
+
+                    TestUtils.assertEquals(m + "-" + c + "-" + n, expected, actual, ACCURACY_P64);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testMultiplyBothShaded() {
+
+        for (int m : DIMS) {
+            for (int c : DIMS) {
+                for (int n : DIMS) {
+
+                    GenericStore<RationalNumber> left = GenericStore.Q128.makeFilled(m, c, Normal.standard());
+                    GenericStore<RationalNumber> right = GenericStore.Q128.makeFilled(c, n, Normal.standard());
+                    GenericStore<RationalNumber> expected = GenericStore.Q128.make(m, n);
+                    GenericStore<RationalNumber> actual = GenericStore.Q128.make(m, n);
+
+                    MatrixStore<RationalNumber> l = left.tridiagonal();
+                    MatrixStore<RationalNumber> r = right.tridiagonal();
+
+                    MultiplyBoth.fillMxN_G(expected, l, c, r);
+                    MultiplyBoth.Generic<RationalNumber> generic = MultiplyBoth.newGeneric(m, n);
+                    generic.invoke(actual, l, c, r);
+
+                    TestUtils.assertEquals(m + "-" + c + "-" + n, expected, actual, ACCURACY_P64);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void testMultiplyNeither() {
+
+        for (int m : DIMS) {
+            for (int c : DIMS) {
+                for (int n : DIMS) {
+
+                    GenericStore<RationalNumber> left = GenericStore.Q128.makeFilled(m, c, Normal.standard());
+                    GenericStore<RationalNumber> leftT = GenericStore.Q128.makeFilled(c, m, Normal.standard());
+                    GenericStore<RationalNumber> right = GenericStore.Q128.makeFilled(c, n, Normal.standard());
+                    GenericStore<RationalNumber> rightT = GenericStore.Q128.makeFilled(n, c, Normal.standard());
+                    GenericStore<RationalNumber> expected = GenericStore.Q128.make(m, n);
+                    GenericStore<RationalNumber> actual = GenericStore.Q128.make(m, n);
+
+                    MultiplyNeither.Generic<RationalNumber> generic = MultiplyNeither.newGeneric(m, n);
+
+                    for (boolean transpL : new boolean[] { false, true }) {
+                        for (boolean transpR : new boolean[] { false, true }) {
+
+                            RationalNumber[] dataL = transpL ? leftT.data : left.data;
+                            RationalNumber[] dataR = transpR ? rightT.data : right.data;
+
+                            MultiplyNeither.fillMxN(expected.data, dataL, transpL, c, dataR, transpR, RationalNumber.FACTORY);
+                            generic.invoke(actual.data, dataL, transpL, c, dataR, transpR, RationalNumber.FACTORY);
+
+                            TestUtils.assertEquals(m + "-" + c + "-" + n + " " + transpL + "/" + transpR, expected, actual, ACCURACY_P64);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+}

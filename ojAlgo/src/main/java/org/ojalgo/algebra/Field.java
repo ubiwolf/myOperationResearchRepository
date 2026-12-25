@@ -1,0 +1,39 @@
+/*
+ * Copyright 1997-2026 Optimatika
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.ojalgo.algebra;
+
+/**
+ * A field is a commutative ring (even the multiplication operation) with notions of addition, subtraction,
+ * multiplication, and division. Any field may be used as the scalars for a vector space, which is the
+ * standard general context for linear algebra.
+ * <p>
+ * A division ring is a ring in which division is possible. Division rings differ from fields only in that
+ * their multiplication is not required to be commutative. In terms of a Java interface/class there is no need
+ * to differentiate between a field and a division ring.
+ *
+ * @author apete
+ * @see "https://en.wikipedia.org/wiki/Field_(mathematics)"
+ * @see "https://en.wikipedia.org/wiki/Division_ring"
+ */
+public interface Field<T> extends Ring<T>, Group.Multiplicative<T>, Operation.Subtraction<T>, Operation.Division<T> {
+
+}

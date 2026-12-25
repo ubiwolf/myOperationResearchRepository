@@ -1,0 +1,740 @@
+/*
+ * Copyright 1997-2026 Optimatika
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package org.ojalgo.matrix.store;
+
+import java.util.Arrays;
+
+import org.ojalgo.ProgrammingError;
+import org.ojalgo.array.Array1D;
+import org.ojalgo.array.Array2D;
+import org.ojalgo.array.ArrayC128;
+import org.ojalgo.array.ArrayH256;
+import org.ojalgo.array.ArrayQ128;
+import org.ojalgo.array.ArrayR128;
+import org.ojalgo.array.ScalarArray;
+import org.ojalgo.array.operation.FillMatchingDual;
+import org.ojalgo.array.operation.FillMatchingSingle;
+import org.ojalgo.array.operation.ModifyAll;
+import org.ojalgo.function.BinaryFunction;
+import org.ojalgo.function.FunctionSet;
+import org.ojalgo.function.NullaryFunction;
+import org.ojalgo.function.UnaryFunction;
+import org.ojalgo.function.VoidFunction;
+import org.ojalgo.function.aggregator.AggregatorSet;
+import org.ojalgo.matrix.operation.HouseholderLeft;
+import org.ojalgo.matrix.operation.HouseholderRight;
+import org.ojalgo.matrix.operation.MultiplyBoth;
+import org.ojalgo.matrix.operation.MultiplyNeither;
+import org.ojalgo.matrix.operation.RotateLeft;
+import org.ojalgo.matrix.operation.RotateRight;
+import org.ojalgo.matrix.operation.SubstituteBackwards;
+import org.ojalgo.matrix.operation.SubstituteForwards;
+import org.ojalgo.matrix.transformation.Householder;
+import org.ojalgo.matrix.transformation.HouseholderReference;
+import org.ojalgo.matrix.transformation.Rotation;
+import org.ojalgo.scalar.ComplexNumber;
+import org.ojalgo.scalar.Quadruple;
+import org.ojalgo.scalar.Quaternion;
+import org.ojalgo.scalar.RationalNumber;
+import org.ojalgo.scalar.Scalar;
+import org.ojalgo.structure.Access1D;
+import org.ojalgo.structure.Access2D;
+import org.ojalgo.structure.Factory2D;
+import org.ojalgo.type.math.MathType;
+
+/**
+ * A generic implementation of {@linkplain PhysicalStore}.
+ *
+ * @author apete
+ */
+public final class GenericStore<N extends Scalar<N>> extends ScalarArray<N> implements PhysicalStore<N>, Factory2D.Builder<GenericStore<N>> {
+
+    public static final class Factory<N extends Scalar<N>> implements PhysicalStore.Factory<N, GenericStore<N>> {
+
+        private final ScalarArray.Factory<N> myDenseArrayFactory;
+
+        Factory(final ScalarArray.Factory<N> denseArrayFactory) {
+            super();
+            myDenseArrayFactory = denseArrayFactory;
+        }
+
+        @Override
+        public AggregatorSet<N> aggregator() {
+            return myDenseArrayFactory.function().aggregator();
+        }
+
+        @Override
+        public ScalarArray.Factory<N> array() {
+            return myDenseArrayFactory;
+        }
+
+        @Override
+        public GenericStore<N> conjugate(final Access2D<?> source) {
+
+            GenericStore<N> retVal = this.make(source.getColDim(), source.getRowDim());
+
+            FillMatchingSingle.conjugate(retVal.data, retVal.getRowDim(), source, this.scalar());
+
+            return retVal;
+        }
+
+        @Override
+        public GenericStore<N> copy(final Access2D<?> source) {
+
+            int tmpRowDim = source.getRowDim();
+            int tmpColDim = source.getColDim();
+
+            final GenericStore<N> retVal = this.make(tmpRowDim, tmpColDim);
+
+            FillMatchingSingle.copy(retVal.data, tmpRowDim, source, this.scalar());
+
+            return retVal;
+        }
+
+        @Override
+        public FunctionSet<N> function() {
+            return myDenseArrayFactory.function();
+        }
+
+        @Override
+        public MathType getMathType() {
+            return myDenseArrayFactory.getMathType();
+        }
+
+        @Override
+        public GenericStore<N> make(final int nbRows, final int nbCols) {
+            Scalar.Factory<N> scalar = this.scalar();
+            N[] data = scalar.newArrayInstance(nbRows * nbCols);
+            Arrays.fill(data, scalar.zero());
+            return new GenericStore<>(this, nbRows, nbCols, data);
+        }
+
+        @Override
+        public Householder.Generic<N> makeHouseholder(final int length) {
+            return new Householder.Generic<>(myDenseArrayFactory.scalar(), length);
+        }
+
+        @Override
+        public Rotation.Generic<N> makeRotation(final int low, final int high, final double cos, final double sin) {
+            return this.makeRotation(low, high, myDenseArrayFactory.scalar().cast(cos), myDenseArrayFactory.scalar().cast(sin));
+        }
+
+        @Override
+        public Rotation.Generic<N> makeRotation(final int low, final int high, final N cos, final N sin) {
+            return new Rotation.Generic<>(low, high, cos, sin);
+        }
+
+        @Override
+        public Scalar.Factory<N> scalar() {
+            return myDenseArrayFactory.scalar();
+        }
+
+        @Override
+        public GenericStore<N> transpose(final Access2D<?> source) {
+
+            GenericStore<N> retVal = this.make(source.getColDim(), source.getRowDim());
+
+            FillMatchingSingle.transpose(retVal.data, retVal.getRowDim(), source, this.scalar());
+
+            return retVal;
+        }
+
+    }
+
+    public static final GenericStore.Factory<ComplexNumber> C128 = new GenericStore.Factory<>(ArrayC128.FACTORY);
+    public static final GenericStore.Factory<Quaternion> H256 = new GenericStore.Factory<>(ArrayH256.FACTORY);
+    public static final GenericStore.Factory<RationalNumber> Q128 = new GenericStore.Factory<>(ArrayQ128.FACTORY);
+    public static final GenericStore.Factory<Quadruple> R128 = new GenericStore.Factory<>(ArrayR128.FACTORY);
+
+    public static <N extends Scalar<N>> GenericStore<N> wrap(final GenericStore.Factory<N> factory, final N... data) {
+        return new GenericStore<>(factory, data.length, 1, data);
+    }
+
+    public static <N extends Scalar<N>> GenericStore<N> wrap(final GenericStore.Factory<N> factory, final N[] data, final int structure) {
+        return new GenericStore<>(factory, structure, data.length / structure, data);
+    }
+
+    private final MultiplyBoth.Generic<N> multiplyBoth;
+    private final MultiplyNeither.Generic<N> multiplyNeither;
+    private final int myColDim;
+    private final GenericStore.Factory<N> myFactory;
+    private final int myRowDim;
+    private final Array2D<N> myUtility;
+
+    GenericStore(final GenericStore.Factory<N> factory, final int numbRows, final int numbCols, final N[] dataArray) {
+
+        super(factory.array(), dataArray);
+
+        myFactory = factory;
+
+        myRowDim = numbRows;
+        myColDim = numbCols;
+
+        myUtility = this.wrapInArray2D(myRowDim);
+
+        multiplyBoth = MultiplyBoth.newGeneric(myRowDim, myColDim);
+        multiplyNeither = MultiplyNeither.newGeneric(myRowDim, myColDim);
+    }
+
+    @Override
+    public void accept(final Access2D<?> supplied) {
+        for (long j = 0L; j < supplied.countColumns(); j++) {
+            for (long i = 0L; i < supplied.countRows(); i++) {
+                this.set(i, j, supplied.get(i, j));
+            }
+        }
+    }
+
+    @Override
+    public void add(final int row, final int col, final double addend) {
+        myUtility.add(row, col, addend);
+    }
+
+    @Override
+    public void add(final long row, final long col, final Comparable<?> addend) {
+        myUtility.add(row, col, addend);
+    }
+
+    @Override
+    public void add(final long row, final long col, final double addend) {
+        myUtility.add(row, col, addend);
+    }
+
+    @Override
+    public Array1D<N> asList() {
+        return myUtility.flatten();
+    }
+
+    @Override
+    public GenericStore<N> build() {
+        return this;
+    }
+
+    @Override
+    public MatrixStore<N> conjugate() {
+        return new ConjugatedStore<>(this);
+    }
+
+    @Override
+    public GenericStore<N> copy() {
+        return new GenericStore<>(myFactory, myRowDim, myColDim, this.copyOfData());
+    }
+
+    @Override
+    public long countColumns() {
+        return myColDim;
+    }
+
+    @Override
+    public long countRows() {
+        return myRowDim;
+    }
+
+    @Override
+    public double doubleValue(final int row, final int col) {
+        return this.doubleValue(row + col * myRowDim);
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!super.equals(obj) || !(obj instanceof GenericStore)) {
+            return false;
+        }
+        GenericStore other = (GenericStore) obj;
+        if (myColDim != other.myColDim) {
+            return false;
+        }
+        if (myFactory == null) {
+            if (other.myFactory != null) {
+                return false;
+            }
+        } else if (!myFactory.equals(other.myFactory)) {
+            return false;
+        }
+        if (myRowDim != other.myRowDim) {
+            return false;
+        }
+        return true;
+    }
+
+    @Override
+    public void exchangeColumns(final long colA, final long colB) {
+        myUtility.exchangeColumns(colA, colB);
+    }
+
+    @Override
+    public void exchangeRows(final long rowA, final long rowB) {
+        myUtility.exchangeRows(rowA, rowB);
+    }
+
+    @Override
+    public void fillByMultiplying(final Access1D<N> left, final Access1D<N> right) {
+
+        final int complexity = Math.toIntExact(left.count() / this.countRows());
+        if (complexity != Math.toIntExact(right.count() / this.countColumns())) {
+            ProgrammingError.throwForMultiplicationNotPossible();
+        }
+
+        // Plain arrays: a GenericStore, or the transpose (not the conjugate transpose) of one
+        boolean transpL = !(left instanceof GenericStore);
+        boolean transpR = !(right instanceof GenericStore);
+        GenericStore<N> storeL = transpL ? this.transposed(left) : this.cast(left);
+        GenericStore<N> storeR = transpR ? this.transposed(right) : this.cast(right);
+
+        if (complexity == 0) {
+            Arrays.fill(data, myFactory.scalar().zero());
+        } else if (storeL != null && storeR != null) {
+            multiplyNeither.invoke(data, storeL.data, transpL, complexity, storeR.data, transpR, myFactory.scalar());
+        } else {
+            multiplyBoth.invoke(this, left, complexity, right);
+        }
+    }
+
+    @Override
+    public void fillColumn(final long row, final long col, final Access1D<N> values) {
+        myUtility.fillColumn(row, col, values);
+    }
+
+    @Override
+    public void fillColumn(final long row, final long col, final N value) {
+        myUtility.fillColumn(row, col, value);
+    }
+
+    @Override
+    public void fillColumn(final long row, final long col, final NullaryFunction<?> supplier) {
+        myUtility.fillColumn(row, col, supplier);
+    }
+
+    @Override
+    public void fillDiagonal(final long row, final long col, final N value) {
+        myUtility.fillDiagonal(row, col, value);
+    }
+
+    @Override
+    public void fillDiagonal(final long row, final long col, final NullaryFunction<?> supplier) {
+        myUtility.fillDiagonal(row, col, supplier);
+    }
+
+    @Override
+    public void fillMatching(final Access1D<?> values) {
+
+        if (values instanceof ConjugatedStore) {
+            final TransjugatedStore<?> conjugated = (ConjugatedStore<?>) values;
+
+            FillMatchingSingle.conjugate(data, myRowDim, conjugated.getOriginal(), myFactory.scalar());
+
+        } else if (values instanceof TransposedStore) {
+            final TransjugatedStore<?> transposed = (TransposedStore<?>) values;
+
+            FillMatchingSingle.transpose(data, myRowDim, transposed.getOriginal(), myFactory.scalar());
+
+        } else {
+
+            super.fillMatching(values);
+        }
+    }
+
+    @Override
+    public void fillMatching(final Access1D<N> left, final BinaryFunction<N> function, final Access1D<N> right) {
+        FillMatchingDual.fillMatching(data, myRowDim, left, function, right);
+    }
+
+    @Override
+    public void fillMatching(final UnaryFunction<N> function, final Access1D<N> arguments) {
+        FillMatchingSingle.fillMatching(data, myRowDim, function, arguments);
+    }
+
+    @Override
+    public void fillRow(final long row, final long col, final Access1D<N> values) {
+        myUtility.fillRow(row, col, values);
+    }
+
+    @Override
+    public void fillRow(final long row, final long col, final N value) {
+        myUtility.fillRow(row, col, value);
+    }
+
+    @Override
+    public void fillRow(final long row, final long col, final NullaryFunction<?> supplier) {
+        myUtility.fillRow(row, col, supplier);
+    }
+
+    @Override
+    public MatrixStore<N> get() {
+        return this;
+    }
+
+    @Override
+    public N get(final int row, final int col) {
+        return myUtility.get(row, col);
+    }
+
+    @Override
+    public int getColDim() {
+        return myColDim;
+    }
+
+    @Override
+    public int getMaxDim() {
+        return Math.max(myRowDim, myColDim);
+    }
+
+    @Override
+    public int getMinDim() {
+        return Math.min(myRowDim, myColDim);
+    }
+
+    @Override
+    public int getRowDim() {
+        return myRowDim;
+    }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = super.hashCode();
+        result = prime * result + myColDim;
+        result = prime * result + (myFactory == null ? 0 : myFactory.hashCode());
+        return prime * result + myRowDim;
+    }
+
+    @Override
+    public void modifyAll(final UnaryFunction<N> modifier) {
+        ModifyAll.modifyAll(data, myRowDim, modifier);
+    }
+
+    @Override
+    public void modifyColumn(final long row, final long col, final UnaryFunction<N> modifier) {
+        myUtility.modifyColumn(row, col, modifier);
+    }
+
+    @Override
+    public void modifyDiagonal(final long row, final long col, final UnaryFunction<N> modifier) {
+        myUtility.modifyDiagonal(row, col, modifier);
+    }
+
+    @Override
+    public void modifyOne(final long row, final long col, final UnaryFunction<N> modifier) {
+
+        N tmpValue = this.get(row, col);
+
+        tmpValue = modifier.invoke(tmpValue);
+
+        this.set(row, col, tmpValue);
+    }
+
+    @Override
+    public void modifyRow(final long row, final long col, final UnaryFunction<N> modifier) {
+        myUtility.modifyRow(row, col, modifier);
+    }
+
+    @Override
+    public MatrixStore<N> multiply(final MatrixStore<N> right) {
+
+        final GenericStore<N> retVal = this.physical().make(myRowDim, right.countColumns());
+
+        if (myColDim == 0) {
+            return retVal; // An empty inner dimension: the product is all zeros, as made
+        }
+
+        if (right instanceof GenericStore) {
+            retVal.multiplyNeither.invoke(retVal.data, data, myColDim, this.cast(right).data, myFactory.scalar());
+        } else {
+            retVal.fillByMultiplying(this, right);
+        }
+
+        return retVal;
+    }
+
+    @Override
+    public N multiplyBoth(final Access1D<N> leftAndRight) {
+
+        final PhysicalStore<N> tmpStep1 = myFactory.make(1L, leftAndRight.count());
+        final PhysicalStore<N> tmpStep2 = myFactory.make(1L, 1L);
+
+        final PhysicalStore<N> tmpLeft = myFactory.row(leftAndRight);
+        tmpLeft.modifyAll(myFactory.function().conjugate());
+        tmpStep1.fillByMultiplying(tmpLeft, this);
+
+        tmpStep2.fillByMultiplying(tmpStep1, leftAndRight);
+
+        return tmpStep2.get(0L);
+    }
+
+    @Override
+    public PhysicalStore.Factory<N, GenericStore<N>> physical() {
+        return myFactory;
+    }
+
+    @Override
+    public TransformableRegion<N> regionByColumns(final int... columns) {
+        return new Subregion2D.ColumnsRegion<>(this, multiplyBoth, columns);
+    }
+
+    @Override
+    public TransformableRegion<N> regionByLimits(final int rowLimit, final int columnLimit) {
+        return new Subregion2D.LimitRegion<>(this, multiplyBoth, rowLimit, columnLimit);
+    }
+
+    @Override
+    public TransformableRegion<N> regionByOffsets(final int rowOffset, final int columnOffset) {
+        return new Subregion2D.OffsetRegion<>(this, multiplyBoth, rowOffset, columnOffset);
+    }
+
+    @Override
+    public TransformableRegion<N> regionByRows(final int... rows) {
+        return new Subregion2D.RowsRegion<>(this, multiplyBoth, rows);
+    }
+
+    @Override
+    public TransformableRegion<N> regionByTransposing() {
+        return new Subregion2D.TransposedRegion<>(this, multiplyBoth);
+    }
+
+    @Override
+    public void set(final int row, final int col, final double value) {
+        myUtility.set(row, col, value);
+    }
+
+    @Override
+    public void set(final long row, final long col, final Comparable<?> value) {
+        myUtility.set(row, col, value);
+    }
+
+    @Override
+    public Array1D<N> sliceColumn(final long col) {
+        return myUtility.sliceColumn(0L, col);
+    }
+
+    @Override
+    public Array1D<N> sliceColumn(final long row, final long col) {
+        return myUtility.sliceColumn(row, col);
+    }
+
+    @Override
+    public Array1D<N> sliceDiagonal(final long row, final long col) {
+        return myUtility.sliceDiagonal(row, col);
+    }
+
+    @Override
+    public Array1D<N> sliceRange(final long first, final long limit) {
+        return myUtility.sliceRange(first, limit);
+    }
+
+    @Override
+    public Array1D<N> sliceRow(final long row) {
+        return myUtility.sliceRow(row, 0L);
+    }
+
+    @Override
+    public Array1D<N> sliceRow(final long row, final long col) {
+        return myUtility.sliceRow(row, col);
+    }
+
+    @Override
+    public void substituteBackwards(final Access2D<N> body, final boolean unitDiagonal, final boolean conjugated, final boolean hermitian) {
+        SubstituteBackwards.invoke(data, myRowDim, body, unitDiagonal, conjugated, hermitian, myFactory.scalar());
+    }
+
+    @Override
+    public void substituteBackwards(final boolean conjugated, final boolean unitDiagonal, final double[] arg) {
+        GenericStore<N> tmp = myFactory.make(arg.length, 1);
+        for (int i = 0; i < arg.length; i++) {
+            tmp.set(i, myFactory.scalar().cast(arg[i]));
+        }
+        this.substituteBackwards(conjugated, unitDiagonal, tmp);
+        for (int i = 0; i < arg.length; i++) {
+            arg[i] = tmp.doubleValue(i);
+        }
+    }
+
+    @Override
+    public void substituteBackwards(final boolean conjugated, final boolean unitDiagonal, final PhysicalStore<N> arg) {
+        if (arg instanceof GenericStore<?>) {
+            @SuppressWarnings("unchecked")
+            GenericStore<N> generic = (GenericStore<N>) arg;
+            SubstituteBackwards.invoke(generic.data, this, unitDiagonal, conjugated, myFactory.scalar());
+        } else {
+            double[] argCopy = arg.toRawCopy1D();
+            this.substituteBackwards(conjugated, unitDiagonal, argCopy);
+            arg.fillMatching(argCopy);
+        }
+    }
+
+    @Override
+    public void substituteForwards(final Access2D<N> body, final boolean unitDiagonal, final boolean conjugated, final boolean identity) {
+        SubstituteForwards.invoke(data, myRowDim, body, unitDiagonal, conjugated, identity, myFactory.scalar());
+    }
+
+    @Override
+    public void substituteForwards(final boolean conjugated, final boolean unitDiagonal, final double[] arg) {
+        GenericStore<N> tmp = myFactory.make(arg.length, 1);
+        for (int i = 0; i < arg.length; i++) {
+            tmp.set(i, myFactory.scalar().cast(arg[i]));
+        }
+        this.substituteForwards(conjugated, unitDiagonal, tmp);
+        for (int i = 0; i < arg.length; i++) {
+            arg[i] = tmp.doubleValue(i);
+        }
+    }
+
+    @Override
+    public void substituteForwards(final boolean conjugated, final boolean unitDiagonal, final PhysicalStore<N> arg) {
+        if (arg instanceof GenericStore<?>) {
+            @SuppressWarnings("unchecked")
+            GenericStore<N> generic = (GenericStore<N>) arg;
+            SubstituteForwards.invoke(generic.data, this, unitDiagonal, conjugated, myFactory.scalar());
+        } else {
+            double[] argCopy = arg.toRawCopy1D();
+            this.substituteForwards(conjugated, unitDiagonal, argCopy);
+            arg.fillMatching(argCopy);
+        }
+    }
+
+    @Override
+    public Scalar<N> toScalar(final int row, final int col) {
+        return myUtility.get(row, col);
+    }
+
+    @Override
+    public String toString() {
+        return Access2D.toString(this);
+    }
+
+    @Override
+    public void transformLeft(final Householder<N> transformation, final int firstColumn) {
+        HouseholderLeft.call(data, myRowDim, firstColumn, this.cast(transformation), myFactory.scalar());
+    }
+
+    @Override
+    public void transformLeft(final Rotation<N> transformation) {
+
+        final Rotation.Generic<N> tmpTransf = this.cast(transformation);
+
+        final int tmpLow = tmpTransf.low;
+        final int tmpHigh = tmpTransf.high;
+
+        if (tmpLow != tmpHigh) {
+            if (tmpTransf.cos != null && tmpTransf.sin != null) {
+                RotateLeft.invoke(data, myRowDim, tmpLow, tmpHigh, tmpTransf.cos, tmpTransf.sin);
+            } else {
+                myUtility.exchangeRows(tmpLow, tmpHigh);
+            }
+        } else if (tmpTransf.cos != null) {
+            myUtility.modifyRow(tmpLow, 0, myFactory.function().multiply().second(tmpTransf.cos));
+        } else if (tmpTransf.sin != null) {
+            myUtility.modifyRow(tmpLow, 0, myFactory.function().divide().second(tmpTransf.sin));
+        } else {
+            myUtility.modifyRow(tmpLow, 0, myFactory.function().negate());
+        }
+    }
+
+    @Override
+    public void transformRight(final Householder<N> transformation, final int firstRow) {
+        HouseholderRight.call(data, myRowDim, firstRow, this.cast(transformation), myFactory.scalar());
+    }
+
+    @Override
+    public void transformRight(final Rotation<N> transformation) {
+
+        final Rotation.Generic<N> tmpTransf = this.cast(transformation);
+
+        final int tmpLow = tmpTransf.low;
+        final int tmpHigh = tmpTransf.high;
+
+        if (tmpLow != tmpHigh) {
+            if (tmpTransf.cos != null && tmpTransf.sin != null) {
+                RotateRight.invoke(data, myRowDim, tmpLow, tmpHigh, tmpTransf.cos, tmpTransf.sin);
+            } else {
+                myUtility.exchangeColumns(tmpLow, tmpHigh);
+            }
+        } else if (tmpTransf.cos != null) {
+            myUtility.modifyColumn(0, tmpHigh, myFactory.function().multiply().second(tmpTransf.cos));
+        } else if (tmpTransf.sin != null) {
+            myUtility.modifyColumn(0, tmpHigh, myFactory.function().divide().second(tmpTransf.sin));
+        } else {
+            myUtility.modifyColumn(0, tmpHigh, myFactory.function().negate());
+        }
+    }
+
+    @Override
+    public MatrixStore<N> transpose() {
+        return new TransposedStore<>(this);
+    }
+
+    @Override
+    public void visitColumn(final long row, final long col, final VoidFunction<N> visitor) {
+        myUtility.visitColumn(row, col, visitor);
+    }
+
+    @Override
+    public void visitDiagonal(final long row, final long col, final VoidFunction<N> visitor) {
+        myUtility.visitDiagonal(row, col, visitor);
+    }
+
+    @Override
+    public void visitRow(final long row, final long col, final VoidFunction<N> visitor) {
+        myUtility.visitRow(row, col, visitor);
+    }
+
+    private GenericStore<N> cast(final Access1D<?> matrix) {
+        if (matrix instanceof GenericStore) {
+            return (GenericStore<N>) matrix;
+        } else if (matrix instanceof Access2D<?>) {
+            return myFactory.copy((Access2D<?>) matrix);
+        } else {
+            return myFactory.column(matrix);
+        }
+    }
+
+    private Householder.Generic<N> cast(final Householder<N> transformation) {
+        if (transformation instanceof Householder.Generic) {
+            return (Householder.Generic<N>) transformation;
+        }
+        if (transformation instanceof HouseholderReference<?>) {
+            return ((Householder.Generic<N>) ((HouseholderReference<N>) transformation).getWorker(myFactory)).copy(transformation);
+        }
+        return new Householder.Generic<>(myFactory.scalar(), transformation);
+    }
+
+    private Rotation.Generic<N> cast(final Rotation<N> transformation) {
+        if (transformation instanceof Rotation.Generic) {
+            return (Rotation.Generic<N>) transformation;
+        }
+        return new Rotation.Generic<>(transformation);
+    }
+
+    /**
+     * If the matrix is the transpose (not the conjugate transpose) of a {@link GenericStore}, that store,
+     * otherwise null.
+     */
+    private GenericStore<N> transposed(final Access1D<?> matrix) {
+        if (matrix instanceof TransposedStore<?> transposed && transposed.getOriginal() instanceof GenericStore<?> original) {
+            return (GenericStore<N>) original;
+        }
+        return null;
+    }
+
+}

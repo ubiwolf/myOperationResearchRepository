@@ -1,0 +1,661 @@
+WARNING: Unknown module: ojalgo specified to --patch-module
+WARNING: Unknown module: ojalgo specified to --add-reads
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by com.google.ortools.Loader in an unnamed module (file:/Users/apete/.m2/repository/com/google/ortools/ortools-java/9.15.6755/ortools-java-9.15.6755.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+
+Environment: 8GB/10threads aarch64 [32GB/10threads, 2MB/10threads, 256kB/1thread, 64kB/1thread]
+
+
+Iteration 1 with 294 model/solver pairs remaining 2026-05-08T15:16:55.283868Z
+-----------------------------------------------------------------------------
+GREENBEA              ojAlgo-LP-dual-D      UNBOUNDED             UNSTABLE              
+D2Q06C                ojAlgo-LP-dual-D      INFEASIBLE            UNSTABLE              
+D2Q06C                ojAlgo-LP-dual-S      INFEASIBLE            UNSTABLE              
+PILOT87               ojAlgo-LP-dual-S      FAILED                TIMEOUT               
+QAP8                  ojAlgo-LP-dual-S      FAILED                TIMEOUT               
+PILOT-JA              ojAlgo-LP-dual-S      UNBOUNDED             UNSTABLE              
+
+Iteration 2 with 288 model/solver pairs remaining 2026-05-08T15:59:33.498716Z
+-----------------------------------------------------------------------------
+
+Iteration 3 with 288 model/solver pairs remaining 2026-05-08T16:28:14.709801Z
+-----------------------------------------------------------------------------
+SCAGR7                HiGHS                 Time stable           1.796417ms            -2331389.8243309837   
+STAIR                 HiGHS                 Time stable           14.412375ms           -251.2669511929635    
+SHIP04S               ojAlgo-LP-dual-S      Time stable           24.024833ms           1798714.700445392     
+BOEING1               HiGHS                 Time stable           11.048208ms           -335.2135675071267    
+SHIP12L               ojAlgo-LP-dual-S      Time stable           199.171625ms          1470187.9193292647    
+SCSD6                 ojAlgo-LP-dual-S      Time stable           21.059708ms           50.50000007826235     
+SCFXM1                HiGHS                 Time stable           7.274167ms            18416.759028348944    
+GREENBEA              ojAlgo-LP-dual-S      Time stable           19191.8295ms          -7.255524812984478E7  
+SCORPION              ojAlgo-LP-dual-S      Time stable           20.48175ms            1878.1248227381063    
+SHARE1B               ojAlgo-LP-dual-S      Time stable           9.063833ms            -76589.3185791859     
+SCRS8                 HiGHS                 Time stable           9.036875ms            904.2969538007912     
+MODSZK1               ojAlgo-LP-dual-S      Time stable           618.629ms             320.6197290638142     
+FINNIS                ojAlgo-LP-dual-D      Time stable           20.1245ms             172791.06559561152    
+MAROS                 ojAlgo-LP-dual-S      Time stable           376.313333ms          -58063.7437011259     
+GREENBEB              HiGHS                 Time stable           360.358458ms          -4302260.261206587    
+BOEING1               ojAlgo-LP-dual-D      Time stable           23.922ms              -335.2135675071275    
+MODSZK1               HiGHS                 Time stable           15.383125ms           320.61972906463194    
+STAIR                 ojAlgo-LP-dual-D      Time stable           27.217459ms           -251.2669511929636    
+SHIP04S               ojAlgo-LP-dual-D      Time stable           7.523041ms            1798714.7004453917    
+SCSD6                 ojAlgo-LP-dual-D      Time stable           16.255791ms           50.500000078262424    
+SHIP12L               ojAlgo-LP-dual-D      Time stable           68.186875ms           1470187.9193292651    
+FINNIS                HiGHS                 Time stable           5.036375ms            172791.06559561158    
+SHARE1B               HiGHS                 Time stable           2.698208ms            -76589.31857918581    
+SHIP12L               HiGHS                 Time stable           24.769792ms           1470187.919329265     
+KB2                   ojAlgo-LP-dual-S      Time stable           0.732125ms            -1749.9001299062056   
+SCSD8                 HiGHS                 Time stable           39.889917ms           904.9999999254644     
+SCFXM1                ojAlgo-LP-dual-D      Time stable           8.364792ms            18416.75902834894     
+MODSZK1               ojAlgo-LP-dual-D      Time stable           301.445083ms          320.61972906276804    
+BEACONFD              ojAlgo-LP-dual-D      Time stable           1.2865ms              33592.48580719999     
+VTP-BASE              HiGHS                 Time stable           1.0765ms              129831.46246136136    
+STAIR                 ojAlgo-LP-dual-S      Time stable           117.652583ms          -251.2669511929643    
+SHIP04S               HiGHS                 Time stable           5.026084ms            1798714.700445392     
+PDS-02                ojAlgo-LP-dual-D      Time stable           584.950542ms          2.885786201E10        
+SCAGR7                ojAlgo-LP-dual-S      Time stable           4.696542ms            -2331389.8243309837   
+BEACONFD              ojAlgo-LP-dual-S      Time stable           3.859416ms            33592.485807200006    
+BRANDY                HiGHS                 Time stable           4.940167ms            1518.5098964881272    
+PDS-02                HiGHS                 Time stable           74.403334ms           2.885786201E10        
+SCRS8                 ojAlgo-LP-dual-D      Time stable           40.1535ms             904.2969538007895     
+PILOT                 HiGHS                 Time stable           873.219125ms          -557.4897292840628    
+BRANDY                ojAlgo-LP-dual-D      Time stable           5.073167ms            1518.5098964881272    
+GREENBEA              HiGHS                 Time stable           232.882583ms          -7.255524812984602E7  
+PDS-02                ojAlgo-LP-dual-S      Time stable           3557.689ms            2.885786201E10        
+SCAGR7                ojAlgo-LP-dual-D      Time stable           0.81375ms             -2331389.824330984    
+SC105                 ojAlgo-LP-dual-D      Time stable           0.615416ms            -52.20206121170723    
+BRANDY                ojAlgo-LP-dual-S      Time stable           21.778333ms           1518.509896488128     
+FINNIS                ojAlgo-LP-dual-S      Time stable           66.494041ms           172791.0655956116     
+SC105                 HiGHS                 Time stable           0.871791ms            -52.20206121170722    
+BOEING2               ojAlgo-LP-dual-S      Time stable           5.281916ms            -315.0187280152029    
+SCFXM2                ojAlgo-LP-dual-S      Time stable           139.993542ms          36660.261564998815    
+VTP-BASE              ojAlgo-LP-dual-S      Time stable           1.013125ms            129831.46246136136    
+QAP12                 ojAlgo-LP-dual-D      Time stable           128794.327583ms       992144.7150056324     
+RECIPELP              ojAlgo-LP-dual-S      Time stable           0.989625ms            -266.616              
+PILOT-WE              ojAlgo-LP-dual-D      Time stable           1331.641542ms         -2720107.5323666423   
+QAP12                 HiGHS                 Time stable           293203.193375ms       522.8943505605733     
+SC105                 ojAlgo-LP-dual-S      Time stable           2.283791ms            -52.20206121170723    
+SCSD8                 ojAlgo-LP-dual-S      Time stable           234.830875ms          904.9999999254643     
+SHARE2B               ojAlgo-LP-dual-S      Time stable           3.057375ms            -415.73224074142024   
+SCFXM3                HiGHS                 Time stable           30.971625ms           54901.25454975145     
+CAPRI                 ojAlgo-LP-dual-S      Time stable           21.5565ms             2690.012913768158     
+ETAMACRO              HiGHS                 Time stable           11.523958ms           -755.7152333005275    
+PILOT-WE              HiGHS                 Time stable           135.815542ms          -2720107.5328449635   
+SCFXM3                ojAlgo-LP-dual-D      Time stable           148.769583ms          54901.25454975111     
+SCSD8                 ojAlgo-LP-dual-D      Time stable           224.036709ms          904.9999999254686     
+SHARE2B               ojAlgo-LP-dual-D      Time stable           0.618833ms            -415.73224074141984   
+SCRS8                 ojAlgo-LP-dual-S      Time stable           135.173625ms          904.2969538007909     
+SHARE2B               HiGHS                 Time stable           1.576041ms            -415.7322407414194    
+RECIPELP              HiGHS                 Time stable           1.052459ms            -266.616              
+MAROS-R7              ojAlgo-LP-dual-S      Time stable           19260.851583ms        1497185.1664796437    
+BOEING1               ojAlgo-LP-dual-S      Time stable           63.7575ms             -335.21356750712766   
+CAPRI                 ojAlgo-LP-dual-D      Time stable           4.706791ms            2690.0129137681556    
+BOEING2               HiGHS                 Time stable           2.293208ms            -315.0187280152029    
+SCFXM1                ojAlgo-LP-dual-S      Time stable           34.571291ms           18416.759028348944    
+SEBA                  ojAlgo-LP-dual-S      Time stable           90.370291ms           15711.600000000002    
+GROW15                ojAlgo-LP-dual-D      Time stable           15.653083ms           -1.0687094129357533E8 
+ETAMACRO              ojAlgo-LP-dual-D      Time stable           22.641542ms           -755.7152330760083    
+SCORPION              HiGHS                 Time stable           2.671792ms            1878.1248227381063    
+SCFXM2                HiGHS                 Time stable           17.52925ms            36660.261564998815    
+BOEING2               ojAlgo-LP-dual-D      Time stable           1.198667ms            -315.0187280152027    
+SCFXM2                ojAlgo-LP-dual-D      Time stable           40.788958ms           36660.261564998815    
+QAP12                 ojAlgo-LP-dual-S      Time stable           23357.70325ms         0.0                   
+D2Q06C                HiGHS                 Time stable           695.226417ms          122784.2108141895     
+SEBA                  ojAlgo-LP-dual-D      Time stable           33.682042ms           15711.599999999908    
+PILOT-WE              ojAlgo-LP-dual-S      Time stable           6898.016083ms         0.0                   
+MAROS                 HiGHS                 Time stable           37.753208ms           -58063.743701125895   
+SEBA                  HiGHS                 Time stable           4.218958ms            15711.6               
+GROW15                ojAlgo-LP-dual-S      Time stable           57.167291ms           -1.0687094129357533E8 
+ETAMACRO              ojAlgo-LP-dual-S      Time stable           60.733875ms           -755.7152326956239    
+MAROS                 ojAlgo-LP-dual-D      Time stable           169.400708ms          -58063.74370112706    
+SCORPION              ojAlgo-LP-dual-D      Time stable           2.988042ms            1878.1248227381075    
+CAPRI                 HiGHS                 Time stable           4.216708ms            2690.0129137681606    
+MAROS-R7              HiGHS                 Time stable           693.290583ms          1497185.166479644     
+KB2                   HiGHS                 Time stable           0.784917ms            -1749.9001299062054   
+D6CUBE                HiGHS                 Time stable           137.208542ms          315.4916666666715     
+SC205                 ojAlgo-LP-dual-D      Time stable           4.549958ms            -52.20206121170699    
+BLEND                 ojAlgo-LP-dual-S      Time stable           1.843209ms            -30.81214984582824    
+PILOTNOV              ojAlgo-LP-dual-D      Time stable           1274.04475ms          -4497.535897453836    
+80BAU3B               ojAlgo-LP-dual-S      Time stable           7437.648709ms         987224.1924090902     
+WOODW                 ojAlgo-LP-dual-D      Time stable           1905.048292ms         1.30447633308434      
+GANGES                ojAlgo-LP-dual-S      Time stable           413.178625ms          -109585.7361292781    
+AGG                   ojAlgo-LP-dual-D      Time stable           2.581708ms            -3.599176728657634E7  
+PILOTNOV              ojAlgo-LP-dual-S      Time stable           2665.3355ms           -4497.27618821887     
+AGG2                  HiGHS                 Time stable           5.747375ms            -2.0239252355977114E7 
+BANDM                 HiGHS                 Time stable           9.08875ms             -158.62801845012035   
+AGG                   ojAlgo-LP-dual-S      Time stable           8.133209ms            -3.5991767286576524E7 
+STOCFOR1              ojAlgo-LP-dual-S      Time stable           1.810291ms            -41131.97621943641    
+25FV47                HiGHS                 Time stable           109.895708ms          5501.845888286739     
+SIERRA                HiGHS                 Time stable           14.244666ms           1.5394362183631929E7  
+SC205                 ojAlgo-LP-dual-S      Time stable           14.060583ms           -52.20206121170725    
+WOODW                 ojAlgo-LP-dual-S      Time stable           631.637583ms          1.30447633308422      
+AGG3                  HiGHS                 Time stable           6.601333ms            1.0312115935089221E7  
+FORPLAN               HiGHS                 Time stable           8.128625ms            -664.2189612722043    
+80BAU3B               ojAlgo-LP-dual-D      Time stable           22164.326666ms        987224.192409046      
+PILOT                 ojAlgo-LP-dual-S      Time stable           34272.754458ms        -557.3807403856366    
+SCTAP2                HiGHS                 Time stable           12.224792ms           1724.8071428571432    
+SCAGR25               ojAlgo-LP-dual-S      Time stable           89.676834ms           -1.475343306076852E7  
+KEN-07                ojAlgo-LP-dual-S      Time stable           758.295042ms          -6.79520443381687E8   
+BNL2                  ojAlgo-LP-dual-S      Time stable           3949.813667ms         1811.2365403585454    
+STOCFOR2              ojAlgo-LP-dual-S      Time stable           2021.268916ms         -39024.40853788204    
+STOCFOR2              ojAlgo-LP-dual-D      Time stable           2779.158292ms         -39024.408537882024   
+SHIP08L               ojAlgo-LP-dual-S      Time stable           89.779459ms           1909055.2113891311    
+WOOD1P                ojAlgo-LP-dual-D      Time stable           93.013583ms           1.44290241157176      
+BNL1                  ojAlgo-LP-dual-D      Time stable           127.560417ms          1977.6295615175254    
+GANGES                ojAlgo-LP-dual-D      Time stable           120.1925ms            -109585.73612927801   
+KEN-07                ojAlgo-LP-dual-D      Time stable           182.682125ms          -6.79520443381687E8   
+FFFFF800              ojAlgo-LP-dual-D      Time stable           46.374458ms           555679.5648174965     
+FIT1D                 HiGHS                 Time stable           11.771ms              -9146.37809242092     
+SCTAP3                HiGHS                 Time stable           16.51ms               1424.0000000000005    
+SHIP08L               ojAlgo-LP-dual-D      Time stable           31.888958ms           1909055.2113891311    
+STANDMPS              ojAlgo-LP-dual-D      Time stable           5.098792ms            1406.017499999999     
+FFFFF800              ojAlgo-LP-dual-S      Time stable           110.786125ms          555679.5648174963     
+BNL1                  ojAlgo-LP-dual-S      Time stable           216.806625ms          1977.6295615228867    
+NESM                  HiGHS                 Time stable           201.626084ms          1.4076036487562735E7  
+CRE-A                 HiGHS                 Time stable           63.071209ms           2.3595407060971607E7  
+BORE3D                ojAlgo-LP-dual-D      Time stable           1.270334ms            1373.0803942084924    
+DEGEN2                HiGHS                 Time stable           17.207417ms           -1435.178             
+STANDMPS              ojAlgo-LP-dual-S      Time stable           22.662ms              1406.0175             
+SCAGR25               ojAlgo-LP-dual-D      Time stable           26.726042ms           -1.4753433060768535E7 
+ADLITTLE              ojAlgo-LP-dual-S      Time stable           1.643708ms            225494.96316238042    
+SHIP04L               HiGHS                 Time stable           7.528167ms            1793324.5379703555    
+STANDATA              ojAlgo-LP-dual-D      Time stable           2.082125ms            1257.6994999999997    
+GROW22                ojAlgo-LP-dual-D      Time stable           37.821709ms           -1.60834336482563E8   
+LOTFI                 HiGHS                 Time stable           2.249125ms            -25.26470606187999    
+SHIP08S               ojAlgo-LP-dual-S      Time stable           35.265166ms           1920098.2105346208    
+CYCLE                 HiGHS                 Time stable           146.080125ms          -5.226393024894101    
+PILOT-JA              ojAlgo-LP-dual-D      Time stable           1690.973458ms         -6113.13697841436     
+SC50A                 HiGHS                 Time stable           0.635209ms            -64.57507705856449    
+DEGEN3                ojAlgo-LP-dual-D      Time stable           1847.181125ms         -987.2940000000044    
+STANDATA              ojAlgo-LP-dual-S      Time stable           8.27675ms             1257.6994999999997    
+TRUSS                 HiGHS                 Time stable           2765.660125ms         458815.8471856168     
+GROW22                ojAlgo-LP-dual-S      Time stable           113.199625ms          -1.6083433648256296E8 
+SHIP08S               ojAlgo-LP-dual-D      Time stable           13.136667ms           1920098.210534619     
+CYCLE                 ojAlgo-LP-dual-D      Time stable           1337.979875ms         -5.226393024894798    
+DEGEN3                HiGHS                 Time stable           161.568875ms          -987.294              
+PILOT-JA              HiGHS                 Time stable           86.203208ms           -6113.136465581353    
+QAP8                  ojAlgo-LP-dual-D      Time stable           3007.540333ms         319.7135448055865     
+STANDGUB              HiGHS                 Time stable           4.675375ms            1257.6994999999997    
+CRE-A                 ojAlgo-LP-dual-S      Time stable           3981.083917ms         2.359540706442398E7   
+DEGEN2                ojAlgo-LP-dual-S      Time stable           199.641542ms          -1435.178000000001    
+QAP8                  HiGHS                 Time stable           708.253875ms          203.5000000000163     
+TUFF                  ojAlgo-LP-dual-S      Time stable           59.073584ms           0.2921477650936128    
+SC50A                 ojAlgo-LP-dual-S      Time stable           0.537959ms            -64.57507705856449    
+CYCLE                 ojAlgo-LP-dual-S      Time stable           1719.178416ms         -5.2263930248941      
+E226                  ojAlgo-LP-dual-D      Time stable           8.364708ms            -11.638929066371311   
+FIT2D                 HiGHS                 Time stable           153.493167ms          -68464.29329383207    
+SC50B                 HiGHS                 Time stable           0.631209ms            -70.00000000000001    
+E226                  HiGHS                 Time stable           7.675959ms            -11.63892906637049    
+SCTAP1                HiGHS                 Time stable           5.846542ms            1412.2499999999998    
+CRE-C                 ojAlgo-LP-dual-D      Time stable           567.17475ms           2.5275116140880365E7  
+WOOD1P                ojAlgo-LP-dual-S      Time stable           225.398375ms          1.44290241157341      
+GFRD-PNC              ojAlgo-LP-dual-D      Time stable           35.080834ms           6902235.999548808     
+GROW22                HiGHS                 Time stable           69.578541ms           -1.6083433648256296E8 
+SHIP12S               ojAlgo-LP-dual-S      Time stable           59.195834ms           1489236.1344061294    
+SHIP12S               ojAlgo-LP-dual-D      Time stable           18.968958ms           1489236.1344061291    
+GFRD-PNC              HiGHS                 Time stable           7.056084ms            6902235.99954881      
+E226                  ojAlgo-LP-dual-S      Time stable           32.014458ms           -11.638929066370462   
+CRE-C                 HiGHS                 Time stable           59.959459ms           2.5275116140880216E7  
+DEGEN3                ojAlgo-LP-dual-S      Time stable           6811.835291ms         -987.2940000000059    
+LOTFI                 ojAlgo-LP-dual-D      Time stable           2.296042ms            -25.26470606188001    
+FIT2D                 ojAlgo-LP-dual-D      Time stable           3109.4805ms           -68464.29329383223    
+ISRAEL                HiGHS                 Time stable           3.16525ms             -896644.8218630456    
+SCSD1                 HiGHS                 Time stable           2.674292ms            8.666666674333346     
+SHELL                 ojAlgo-LP-dual-S      Time stable           77.342833ms           1.208825346E9         
+SHIP12S               HiGHS                 Time stable           10.748625ms           1489236.1344061291    
+SC50B                 ojAlgo-LP-dual-S      Time stable           0.552708ms            -69.99999999999999    
+CZPROB                HiGHS                 Time stable           34.787291ms           2185196.6988565773    
+ISRAEL                ojAlgo-LP-dual-D      Time stable           2.08125ms             -896644.8218630457    
+TUFF                  ojAlgo-LP-dual-D      Time stable           15.23125ms            0.2921477650935935    
+SHELL                 ojAlgo-LP-dual-D      Time stable           14.907542ms           1.208825346E9         
+CZPROB                ojAlgo-LP-dual-D      Time stable           110.065458ms          2185196.698856594     
+GROW7                 ojAlgo-LP-dual-S      Time stable           12.824541ms           -4.77878118147115E7   
+CRE-C                 ojAlgo-LP-dual-S      Time stable           1763.915958ms         2.527511614088022E7   
+GFRD-PNC              ojAlgo-LP-dual-S      Time stable           113.218583ms          6902235.9995488105    
+SCSD1                 ojAlgo-LP-dual-S      Time stable           4.356166ms            8.666666674333346     
+SHELL                 HiGHS                 Time stable           12.01025ms            1.208825346E9         
+FIT1P                 HiGHS                 Time stable           36.216375ms           9146.378092420926     
+STANDGUB              ojAlgo-LP-dual-S      Time stable           8.329ms               1257.6994999999997    
+PEROLD                HiGHS                 Time stable           46.990292ms           -9380.75527823519     
+STANDGUB              ojAlgo-LP-dual-D      Time stable           2.13125ms             1257.6994999999997    
+CZPROB                ojAlgo-LP-dual-S      Time stable           302.58325ms           2185196.6988565773    
+FIT1P                 ojAlgo-LP-dual-D      Time stable           605.3415ms            9146.378092421093     
+GROW7                 ojAlgo-LP-dual-D      Time stable           2.975834ms            -4.7787811814711526E7 
+PILOT4                ojAlgo-LP-dual-S      Time stable           433.665833ms          -2581.139258883952    
+SCSD1                 ojAlgo-LP-dual-D      Time stable           2.101291ms            8.666666674333346     
+PEROLD                ojAlgo-LP-dual-D      Time stable           580.467708ms          -9380.755278628843    
+GROW7                 HiGHS                 Time stable           8.685042ms            -4.7787811814711496E7 
+FIT1P                 ojAlgo-LP-dual-S      Time stable           333.422041ms          9146.378092420926     
+ISRAEL                ojAlgo-LP-dual-S      Time stable           8.835125ms            -896644.8218630457    
+PILOT4                ojAlgo-LP-dual-D      Time stable           133.627333ms          -2581.139258937271    
+TRUSS                 ojAlgo-LP-dual-S      Time stable           4796.611917ms         6084219.028746713     
+PEROLD                ojAlgo-LP-dual-S      Time stable           1326.328417ms         -9380.75527823637     
+AGG2                  ojAlgo-LP-dual-S      Time stable           19.550375ms           -2.023925235597711E7  
+PILOT87               HiGHS                 Time stable           3292.4885ms           301.71034733310984    
+PILOT4                HiGHS                 Time stable           36.501709ms           -2581.139258883881    
+BANDM                 ojAlgo-LP-dual-S      Time stable           59.76975ms            -158.6280184501205    
+GROW15                HiGHS                 Time stable           34.919125ms           -1.0687094129357532E8 
+FIT1D                 ojAlgo-LP-dual-S      Time stable           17.611584ms           -9146.378092420924    
+SCTAP3                ojAlgo-LP-dual-S      Time stable           691.894125ms          1424.0                
+STANDMPS              HiGHS                 Time stable           5.871917ms            1406.0175             
+WOODW                 HiGHS                 Time stable           70.21575ms            1.30447633308422      
+AGG2                  ojAlgo-LP-dual-D      Time stable           4.598875ms            -2.0239252355977103E7 
+AGG                   HiGHS                 Time stable           3.07375ms             -3.599176728657651E7  
+BANDM                 ojAlgo-LP-dual-D      Time stable           19.637625ms           -158.6280184501143    
+SC205                 HiGHS                 Time stable           1.801416ms            -52.20206121170724    
+D6CUBE                ojAlgo-LP-dual-D      Time stable           466.600041ms          315.4916666666856     
+AGG3                  ojAlgo-LP-dual-S      Time stable           20.530834ms           1.0312115935089223E7  
+SCFXM3                ojAlgo-LP-dual-S      Time stable           325.103708ms          54901.25454975145     
+FORPLAN               ojAlgo-LP-dual-S      Time stable           16.394916ms           -664.218961272207     
+80BAU3B               HiGHS                 Time stable           130.498208ms          987224.1924090901     
+SIERRA                ojAlgo-LP-dual-S      Time stable           305.54125ms           1.5394362183631929E7  
+D6CUBE                ojAlgo-LP-dual-S      Time stable           416.459375ms          315.4916666666686     
+STOCFOR2              HiGHS                 Time stable           27.170208ms           -39024.40853788203    
+AGG3                  ojAlgo-LP-dual-D      Time stable           4.915542ms            1.0312115935089208E7  
+PILOTNOV              HiGHS                 Time stable           74.060708ms           -4497.276188218871    
+SIERRA                ojAlgo-LP-dual-D      Time stable           36.371458ms           1.539436218363193E7   
+SCTAP2                ojAlgo-LP-dual-D      Time stable           86.202041ms           1724.8071428571445    
+25FV47                ojAlgo-LP-dual-S      Time stable           2071.881833ms         5501.845888286739     
+WOOD1P                HiGHS                 Time stable           79.031459ms           1.44290241157341      
+BNL2                  HiGHS                 Time stable           49.575416ms           1811.2365403585452    
+FIT2D                 ojAlgo-LP-dual-S      Time stable           2185.744ms            -68464.29329383209    
+ADLITTLE              HiGHS                 Time stable           1.214166ms            225494.96316238042    
+SCTAP1                ojAlgo-LP-dual-S      Time stable           24.701ms              1412.2500000000002    
+25FV47                ojAlgo-LP-dual-D      Time stable           1364.480708ms         5501.84588828774      
+SHIP04L               ojAlgo-LP-dual-S      Time stable           42.00775ms            1793324.5379703555    
+SCTAP1                ojAlgo-LP-dual-D      Time stable           5.399583ms            1412.2499999999998    
+SCTAP3                ojAlgo-LP-dual-D      Time stable           213.131125ms          1424.0000000000048    
+GANGES                HiGHS                 Time stable           14.798667ms           -109585.73612927798   
+GREENBEB              ojAlgo-LP-dual-S      Time stable           14877.542833ms        -4302260.261206587    
+CRE-A                 ojAlgo-LP-dual-D      Time stable           1389.1785ms           2.3595407064427786E7  
+SHIP04L               ojAlgo-LP-dual-D      Time stable           13.604625ms           1793324.5379703555    
+KEN-07                HiGHS                 Time stable           24.649792ms           -6.79520443381687E8   
+FFFFF800              HiGHS                 Time stable           12.738166ms           555679.5648174962     
+DEGEN2                ojAlgo-LP-dual-D      Time stable           45.730167ms           -1435.178000000002    
+NESM                  ojAlgo-LP-dual-S      Time stable           1386.216958ms         1.4076036487562725E7  
+BNL1                  HiGHS                 Time stable           26.441958ms           1977.6295615228855    
+SCTAP2                ojAlgo-LP-dual-S      Time stable           363.406ms             1724.8071428571432    
+SHIP08L               HiGHS                 Time stable           16.924625ms           1909055.2113891314    
+BORE3D                HiGHS                 Time stable           2.305959ms            1373.0803942084929    
+SCAGR25               HiGHS                 Time stable           6.975416ms            -1.4753433060768522E7 
+GREENBEB              ojAlgo-LP-dual-D      Time stable           27790.410416ms        9.980848266191272E24  
+FIT1D                 ojAlgo-LP-dual-D      Time stable           19.048125ms           -9146.37809242095     
+NESM                  ojAlgo-LP-dual-D      Time stable           1281.805834ms         1.4076036487562697E7  
+
+Iteration 4 with 27 model/solver pairs remaining 2026-05-08T16:57:58.413052Z
+-----------------------------------------------------------------------------
+PILOT87               ojAlgo-LP-dual-D      Time stable           82625.0515ms          2.0805406915068815E15 
+PILOT                 ojAlgo-LP-dual-D      Time stable           17684.135625ms        -555.3426753446098    
+BORE3D                ojAlgo-LP-dual-S      Time stable           5.858083ms            1373.080394208493     
+SHIP08S               HiGHS                 Time stable           9.018542ms            1920098.2105346196    
+LOTFI                 ojAlgo-LP-dual-S      Time stable           7.32775ms             -25.26470606188       
+FORPLAN               ojAlgo-LP-dual-D      Time stable           8.238167ms            -664.2189612721251    
+
+Iteration 5 with 21 model/solver pairs remaining 2026-05-08T17:04:35.386799Z
+-----------------------------------------------------------------------------
+BEACONFD              HiGHS                 Time stable           2.4965ms              33592.4858072         
+SHARE1B               ojAlgo-LP-dual-D      Time stable           2.356833ms            -76589.31857918581    
+BNL2                  ojAlgo-LP-dual-D      Time stable           4848.8975ms           1811.2365403585347    
+SCSD6                 HiGHS                 Time stable           6.460166ms            50.50000007826231     
+TRUSS                 ojAlgo-LP-dual-D      Time stable           19721.4645ms          3539047.586261562     
+
+Iteration 6 with 16 model/solver pairs remaining 2026-05-08T17:08:17.149625Z
+-----------------------------------------------------------------------------
+MAROS-R7              ojAlgo-LP-dual-D      Time stable           57465.617709ms        1497185.166441149     
+
+Iteration 7 with 15 model/solver pairs remaining 2026-05-08T17:10:12.697308Z
+-----------------------------------------------------------------------------
+STANDATA              HiGHS                 Time stable           4.234125ms            1257.6994999999997    
+STOCFOR1              HiGHS                 Time stable           1.190458ms            -41131.9762194364     
+BLEND                 HiGHS                 Time stable           1.069375ms            -30.81214984582824    
+
+Iteration 8 with 12 model/solver pairs remaining 2026-05-08T17:10:12.835355Z
+-----------------------------------------------------------------------------
+TUFF                  HiGHS                 Time stable           8.317334ms            0.2921477650936128    
+
+Iteration 9 with 11 model/solver pairs remaining 2026-05-08T17:10:12.928068Z
+-----------------------------------------------------------------------------
+
+Iteration 10 with 11 model/solver pairs remaining 2026-05-08T17:10:12.984012Z
+-----------------------------------------------------------------------------
+
+Iteration 11 with 11 model/solver pairs remaining 2026-05-08T17:10:13.036721Z
+-----------------------------------------------------------------------------
+AFIRO                 HiGHS                 Time stable           0.353ms               -464.7531428571429    
+
+Iteration 12 with 10 model/solver pairs remaining 2026-05-08T17:10:13.092536Z
+-----------------------------------------------------------------------------
+
+Iteration 13 with 10 model/solver pairs remaining 2026-05-08T17:10:13.143127Z
+-----------------------------------------------------------------------------
+
+Iteration 14 with 10 model/solver pairs remaining 2026-05-08T17:10:13.194118Z
+-----------------------------------------------------------------------------
+
+Iteration 15 with 10 model/solver pairs remaining 2026-05-08T17:10:13.245602Z
+-----------------------------------------------------------------------------
+
+Iteration 16 with 10 model/solver pairs remaining 2026-05-08T17:10:13.297598Z
+-----------------------------------------------------------------------------
+
+Iteration 17 with 10 model/solver pairs remaining 2026-05-08T17:10:13.354292Z
+-----------------------------------------------------------------------------
+
+Iteration 18 with 10 model/solver pairs remaining 2026-05-08T17:10:13.405690Z
+-----------------------------------------------------------------------------
+
+Iteration 19 with 10 model/solver pairs remaining 2026-05-08T17:10:13.456885Z
+-----------------------------------------------------------------------------
+
+Iteration 20 with 10 model/solver pairs remaining 2026-05-08T17:10:13.507840Z
+-----------------------------------------------------------------------------
+KB2                   ojAlgo-LP-dual-D      Time stable           0.142875ms            -1749.9001299062072   
+VTP-BASE              ojAlgo-LP-dual-D      Time stable           0.294209ms            129831.46246136136    
+RECIPELP              ojAlgo-LP-dual-D      Time stable           0.215708ms            -266.616              
+BLEND                 ojAlgo-LP-dual-D      Time stable           0.353709ms            -30.812149845813178   
+AFIRO                 ojAlgo-LP-dual-D      Time stable           0.039125ms            -464.75314285714285   
+STOCFOR1              ojAlgo-LP-dual-D      Time stable           0.385166ms            -41131.976219436394   
+AFIRO                 ojAlgo-LP-dual-S      Time stable           0.081917ms            -464.75314285714285   
+ADLITTLE              ojAlgo-LP-dual-D      Time stable           0.289875ms            225494.9631623808     
+SC50A                 ojAlgo-LP-dual-D      Time stable           0.107041ms            -64.57507705856452    
+SC50B                 ojAlgo-LP-dual-D      Time stable           0.115958ms            -70.0                 
+
+Final Results
+=====================================================================
+25FV47                HiGHS                 OPTIMAL               109.895708ms          
+25FV47                ojAlgo-LP-dual-D      OPTIMAL               1364.480708ms         
+25FV47                ojAlgo-LP-dual-S      OPTIMAL               2071.881833ms         
+80BAU3B               HiGHS                 OPTIMAL               130.498208ms          
+80BAU3B               ojAlgo-LP-dual-D      OPTIMAL               22164.326666ms        
+80BAU3B               ojAlgo-LP-dual-S      OPTIMAL               7437.648709ms         
+ADLITTLE              HiGHS                 OPTIMAL               1.214166ms            
+ADLITTLE              ojAlgo-LP-dual-D      OPTIMAL               0.289875ms            
+ADLITTLE              ojAlgo-LP-dual-S      OPTIMAL               1.643708ms            
+AFIRO                 HiGHS                 OPTIMAL               0.353ms               
+AFIRO                 ojAlgo-LP-dual-D      OPTIMAL               0.039125ms            
+AFIRO                 ojAlgo-LP-dual-S      OPTIMAL               0.081917ms            
+AGG                   HiGHS                 OPTIMAL               3.07375ms             
+AGG                   ojAlgo-LP-dual-D      OPTIMAL               2.581708ms            
+AGG                   ojAlgo-LP-dual-S      OPTIMAL               8.133209ms            
+AGG2                  HiGHS                 OPTIMAL               5.747375ms            
+AGG2                  ojAlgo-LP-dual-D      OPTIMAL               4.598875ms            
+AGG2                  ojAlgo-LP-dual-S      OPTIMAL               19.550375ms           
+AGG3                  HiGHS                 OPTIMAL               6.601333ms            
+AGG3                  ojAlgo-LP-dual-D      OPTIMAL               4.915542ms            
+AGG3                  ojAlgo-LP-dual-S      OPTIMAL               20.530834ms           
+BANDM                 HiGHS                 OPTIMAL               9.08875ms             
+BANDM                 ojAlgo-LP-dual-D      OPTIMAL               19.637625ms           
+BANDM                 ojAlgo-LP-dual-S      OPTIMAL               59.76975ms            
+BEACONFD              HiGHS                 OPTIMAL               2.4965ms              
+BEACONFD              ojAlgo-LP-dual-D      OPTIMAL               1.2865ms              
+BEACONFD              ojAlgo-LP-dual-S      OPTIMAL               3.859416ms            
+BLEND                 HiGHS                 OPTIMAL               1.069375ms            
+BLEND                 ojAlgo-LP-dual-D      OPTIMAL               0.353709ms            
+BLEND                 ojAlgo-LP-dual-S      OPTIMAL               1.843209ms            
+BNL1                  HiGHS                 OPTIMAL               26.441958ms           
+BNL1                  ojAlgo-LP-dual-D      OPTIMAL               127.560417ms          
+BNL1                  ojAlgo-LP-dual-S      OPTIMAL               216.806625ms          
+BNL2                  HiGHS                 OPTIMAL               49.575416ms           
+BNL2                  ojAlgo-LP-dual-D      OPTIMAL               4848.8975ms           
+BNL2                  ojAlgo-LP-dual-S      OPTIMAL               3949.813667ms         
+BOEING1               HiGHS                 OPTIMAL               11.048208ms           
+BOEING1               ojAlgo-LP-dual-D      OPTIMAL               23.922ms              
+BOEING1               ojAlgo-LP-dual-S      OPTIMAL               63.7575ms             
+BOEING2               HiGHS                 OPTIMAL               2.293208ms            
+BOEING2               ojAlgo-LP-dual-D      OPTIMAL               1.198667ms            
+BOEING2               ojAlgo-LP-dual-S      OPTIMAL               5.281916ms            
+BORE3D                HiGHS                 OPTIMAL               2.305959ms            
+BORE3D                ojAlgo-LP-dual-D      OPTIMAL               1.270334ms            
+BORE3D                ojAlgo-LP-dual-S      OPTIMAL               5.858083ms            
+BRANDY                HiGHS                 OPTIMAL               4.940167ms            
+BRANDY                ojAlgo-LP-dual-D      OPTIMAL               5.073167ms            
+BRANDY                ojAlgo-LP-dual-S      OPTIMAL               21.778333ms           
+CAPRI                 HiGHS                 OPTIMAL               4.216708ms            
+CAPRI                 ojAlgo-LP-dual-D      OPTIMAL               4.706791ms            
+CAPRI                 ojAlgo-LP-dual-S      OPTIMAL               21.5565ms             
+CRE-A                 HiGHS                 OPTIMAL               63.071209ms           
+CRE-A                 ojAlgo-LP-dual-D      OPTIMAL               1389.1785ms           
+CRE-A                 ojAlgo-LP-dual-S      OPTIMAL               3981.083917ms         
+CRE-C                 HiGHS                 OPTIMAL               59.959459ms           
+CRE-C                 ojAlgo-LP-dual-D      OPTIMAL               567.17475ms           
+CRE-C                 ojAlgo-LP-dual-S      OPTIMAL               1763.915958ms         
+CYCLE                 HiGHS                 OPTIMAL               146.080125ms          
+CYCLE                 ojAlgo-LP-dual-D      OPTIMAL               1337.979875ms         
+CYCLE                 ojAlgo-LP-dual-S      OPTIMAL               1719.178416ms         
+CZPROB                HiGHS                 OPTIMAL               34.787291ms           
+CZPROB                ojAlgo-LP-dual-D      OPTIMAL               110.065458ms          
+CZPROB                ojAlgo-LP-dual-S      OPTIMAL               302.58325ms           
+D2Q06C                HiGHS                 OPTIMAL               695.226417ms          
+D2Q06C                ojAlgo-LP-dual-D      FAILED                UNSTABLE              
+D2Q06C                ojAlgo-LP-dual-S      FAILED                UNSTABLE              
+D6CUBE                HiGHS                 OPTIMAL               137.208542ms          
+D6CUBE                ojAlgo-LP-dual-D      OPTIMAL               466.600041ms          
+D6CUBE                ojAlgo-LP-dual-S      OPTIMAL               416.459375ms          
+DEGEN2                HiGHS                 OPTIMAL               17.207417ms           
+DEGEN2                ojAlgo-LP-dual-D      OPTIMAL               45.730167ms           
+DEGEN2                ojAlgo-LP-dual-S      OPTIMAL               199.641542ms          
+DEGEN3                HiGHS                 OPTIMAL               161.568875ms          
+DEGEN3                ojAlgo-LP-dual-D      OPTIMAL               1847.181125ms         
+DEGEN3                ojAlgo-LP-dual-S      OPTIMAL               6811.835291ms         
+E226                  HiGHS                 OPTIMAL               7.675959ms            
+E226                  ojAlgo-LP-dual-D      OPTIMAL               8.364708ms            
+E226                  ojAlgo-LP-dual-S      OPTIMAL               32.014458ms           
+ETAMACRO              HiGHS                 OPTIMAL               11.523958ms           
+ETAMACRO              ojAlgo-LP-dual-D      OPTIMAL               22.641542ms           
+ETAMACRO              ojAlgo-LP-dual-S      OPTIMAL               60.733875ms           
+FFFFF800              HiGHS                 OPTIMAL               12.738166ms           
+FFFFF800              ojAlgo-LP-dual-D      OPTIMAL               46.374458ms           
+FFFFF800              ojAlgo-LP-dual-S      OPTIMAL               110.786125ms          
+FINNIS                HiGHS                 OPTIMAL               5.036375ms            
+FINNIS                ojAlgo-LP-dual-D      OPTIMAL               20.1245ms             
+FINNIS                ojAlgo-LP-dual-S      OPTIMAL               66.494041ms           
+FIT1D                 HiGHS                 OPTIMAL               11.771ms              
+FIT1D                 ojAlgo-LP-dual-D      OPTIMAL               19.048125ms           
+FIT1D                 ojAlgo-LP-dual-S      OPTIMAL               17.611584ms           
+FIT1P                 HiGHS                 OPTIMAL               36.216375ms           
+FIT1P                 ojAlgo-LP-dual-D      OPTIMAL               605.3415ms            
+FIT1P                 ojAlgo-LP-dual-S      OPTIMAL               333.422041ms          
+FIT2D                 HiGHS                 OPTIMAL               153.493167ms          
+FIT2D                 ojAlgo-LP-dual-D      OPTIMAL               3109.4805ms           
+FIT2D                 ojAlgo-LP-dual-S      OPTIMAL               2185.744ms            
+FORPLAN               HiGHS                 OPTIMAL               8.128625ms            
+FORPLAN               ojAlgo-LP-dual-D      OPTIMAL               8.238167ms            
+FORPLAN               ojAlgo-LP-dual-S      OPTIMAL               16.394916ms           
+GANGES                HiGHS                 OPTIMAL               14.798667ms           
+GANGES                ojAlgo-LP-dual-D      OPTIMAL               120.1925ms            
+GANGES                ojAlgo-LP-dual-S      OPTIMAL               413.178625ms          
+GFRD-PNC              HiGHS                 OPTIMAL               7.056084ms            
+GFRD-PNC              ojAlgo-LP-dual-D      OPTIMAL               35.080834ms           
+GFRD-PNC              ojAlgo-LP-dual-S      OPTIMAL               113.218583ms          
+GREENBEA              HiGHS                 OPTIMAL               232.882583ms          
+GREENBEA              ojAlgo-LP-dual-D      FAILED                UNSTABLE              
+GREENBEA              ojAlgo-LP-dual-S      OPTIMAL               19191.8295ms          
+GREENBEB              HiGHS                 OPTIMAL               360.358458ms          
+GREENBEB              ojAlgo-LP-dual-D      OPTIMAL               27790.410416ms        
+GREENBEB              ojAlgo-LP-dual-S      OPTIMAL               14877.542833ms        
+GROW15                HiGHS                 OPTIMAL               34.919125ms           
+GROW15                ojAlgo-LP-dual-D      OPTIMAL               15.653083ms           
+GROW15                ojAlgo-LP-dual-S      OPTIMAL               57.167291ms           
+GROW22                HiGHS                 OPTIMAL               69.578541ms           
+GROW22                ojAlgo-LP-dual-D      OPTIMAL               37.821709ms           
+GROW22                ojAlgo-LP-dual-S      OPTIMAL               113.199625ms          
+GROW7                 HiGHS                 OPTIMAL               8.685042ms            
+GROW7                 ojAlgo-LP-dual-D      OPTIMAL               2.975834ms            
+GROW7                 ojAlgo-LP-dual-S      OPTIMAL               12.824541ms           
+ISRAEL                HiGHS                 OPTIMAL               3.16525ms             
+ISRAEL                ojAlgo-LP-dual-D      OPTIMAL               2.08125ms             
+ISRAEL                ojAlgo-LP-dual-S      OPTIMAL               8.835125ms            
+KB2                   HiGHS                 OPTIMAL               0.784917ms            
+KB2                   ojAlgo-LP-dual-D      OPTIMAL               0.142875ms            
+KB2                   ojAlgo-LP-dual-S      OPTIMAL               0.732125ms            
+KEN-07                HiGHS                 OPTIMAL               24.649792ms           
+KEN-07                ojAlgo-LP-dual-D      OPTIMAL               182.682125ms          
+KEN-07                ojAlgo-LP-dual-S      OPTIMAL               758.295042ms          
+LOTFI                 HiGHS                 OPTIMAL               2.249125ms            
+LOTFI                 ojAlgo-LP-dual-D      OPTIMAL               2.296042ms            
+LOTFI                 ojAlgo-LP-dual-S      OPTIMAL               7.32775ms             
+MAROS                 HiGHS                 OPTIMAL               37.753208ms           
+MAROS                 ojAlgo-LP-dual-D      OPTIMAL               169.400708ms          
+MAROS                 ojAlgo-LP-dual-S      OPTIMAL               376.313333ms          
+MAROS-R7              HiGHS                 OPTIMAL               693.290583ms          
+MAROS-R7              ojAlgo-LP-dual-D      OPTIMAL               57465.617709ms        
+MAROS-R7              ojAlgo-LP-dual-S      OPTIMAL               19260.851583ms        
+MODSZK1               HiGHS                 OPTIMAL               15.383125ms           
+MODSZK1               ojAlgo-LP-dual-D      OPTIMAL               301.445083ms          
+MODSZK1               ojAlgo-LP-dual-S      OPTIMAL               618.629ms             
+NESM                  HiGHS                 OPTIMAL               201.626084ms          
+NESM                  ojAlgo-LP-dual-D      OPTIMAL               1281.805834ms         
+NESM                  ojAlgo-LP-dual-S      OPTIMAL               1386.216958ms         
+PDS-02                HiGHS                 OPTIMAL               74.403334ms           
+PDS-02                ojAlgo-LP-dual-D      OPTIMAL               584.950542ms          
+PDS-02                ojAlgo-LP-dual-S      OPTIMAL               3557.689ms            
+PEROLD                HiGHS                 OPTIMAL               46.990292ms           
+PEROLD                ojAlgo-LP-dual-D      OPTIMAL               580.467708ms          
+PEROLD                ojAlgo-LP-dual-S      OPTIMAL               1326.328417ms         
+PILOT                 HiGHS                 OPTIMAL               873.219125ms          
+PILOT                 ojAlgo-LP-dual-D      OPTIMAL               17684.135625ms        
+PILOT                 ojAlgo-LP-dual-S      OPTIMAL               34272.754458ms        
+PILOT-JA              HiGHS                 OPTIMAL               86.203208ms           
+PILOT-JA              ojAlgo-LP-dual-D      OPTIMAL               1690.973458ms         
+PILOT-JA              ojAlgo-LP-dual-S      FAILED                UNSTABLE              
+PILOT-WE              HiGHS                 OPTIMAL               135.815542ms          
+PILOT-WE              ojAlgo-LP-dual-D      OPTIMAL               1331.641542ms         
+PILOT-WE              ojAlgo-LP-dual-S      OPTIMAL               6898.016083ms         
+PILOT4                HiGHS                 OPTIMAL               36.501709ms           
+PILOT4                ojAlgo-LP-dual-D      OPTIMAL               133.627333ms          
+PILOT4                ojAlgo-LP-dual-S      OPTIMAL               433.665833ms          
+PILOT87               HiGHS                 OPTIMAL               3292.4885ms           
+PILOT87               ojAlgo-LP-dual-D      OPTIMAL               82625.0515ms          
+PILOT87               ojAlgo-LP-dual-S      FAILED                TIMEOUT               
+PILOTNOV              HiGHS                 OPTIMAL               74.060708ms           
+PILOTNOV              ojAlgo-LP-dual-D      OPTIMAL               1274.04475ms          
+PILOTNOV              ojAlgo-LP-dual-S      OPTIMAL               2665.3355ms           
+QAP12                 HiGHS                 OPTIMAL               293203.193375ms       
+QAP12                 ojAlgo-LP-dual-D      OPTIMAL               128794.327583ms       
+QAP12                 ojAlgo-LP-dual-S      OPTIMAL               23357.70325ms         
+QAP8                  HiGHS                 OPTIMAL               708.253875ms          
+QAP8                  ojAlgo-LP-dual-D      OPTIMAL               3007.540333ms         
+QAP8                  ojAlgo-LP-dual-S      FAILED                TIMEOUT               
+RECIPELP              HiGHS                 OPTIMAL               1.052459ms            
+RECIPELP              ojAlgo-LP-dual-D      OPTIMAL               0.215708ms            
+RECIPELP              ojAlgo-LP-dual-S      OPTIMAL               0.989625ms            
+SC105                 HiGHS                 OPTIMAL               0.871791ms            
+SC105                 ojAlgo-LP-dual-D      OPTIMAL               0.615416ms            
+SC105                 ojAlgo-LP-dual-S      OPTIMAL               2.283791ms            
+SC205                 HiGHS                 OPTIMAL               1.801416ms            
+SC205                 ojAlgo-LP-dual-D      OPTIMAL               4.549958ms            
+SC205                 ojAlgo-LP-dual-S      OPTIMAL               14.060583ms           
+SC50A                 HiGHS                 OPTIMAL               0.635209ms            
+SC50A                 ojAlgo-LP-dual-D      OPTIMAL               0.107041ms            
+SC50A                 ojAlgo-LP-dual-S      OPTIMAL               0.537959ms            
+SC50B                 HiGHS                 OPTIMAL               0.631209ms            
+SC50B                 ojAlgo-LP-dual-D      OPTIMAL               0.115958ms            
+SC50B                 ojAlgo-LP-dual-S      OPTIMAL               0.552708ms            
+SCAGR25               HiGHS                 OPTIMAL               6.975416ms            
+SCAGR25               ojAlgo-LP-dual-D      OPTIMAL               26.726042ms           
+SCAGR25               ojAlgo-LP-dual-S      OPTIMAL               89.676834ms           
+SCAGR7                HiGHS                 OPTIMAL               1.796417ms            
+SCAGR7                ojAlgo-LP-dual-D      OPTIMAL               0.81375ms             
+SCAGR7                ojAlgo-LP-dual-S      OPTIMAL               4.696542ms            
+SCFXM1                HiGHS                 OPTIMAL               7.274167ms            
+SCFXM1                ojAlgo-LP-dual-D      OPTIMAL               8.364792ms            
+SCFXM1                ojAlgo-LP-dual-S      OPTIMAL               34.571291ms           
+SCFXM2                HiGHS                 OPTIMAL               17.52925ms            
+SCFXM2                ojAlgo-LP-dual-D      OPTIMAL               40.788958ms           
+SCFXM2                ojAlgo-LP-dual-S      OPTIMAL               139.993542ms          
+SCFXM3                HiGHS                 OPTIMAL               30.971625ms           
+SCFXM3                ojAlgo-LP-dual-D      OPTIMAL               148.769583ms          
+SCFXM3                ojAlgo-LP-dual-S      OPTIMAL               325.103708ms          
+SCORPION              HiGHS                 OPTIMAL               2.671792ms            
+SCORPION              ojAlgo-LP-dual-D      OPTIMAL               2.988042ms            
+SCORPION              ojAlgo-LP-dual-S      OPTIMAL               20.48175ms            
+SCRS8                 HiGHS                 OPTIMAL               9.036875ms            
+SCRS8                 ojAlgo-LP-dual-D      OPTIMAL               40.1535ms             
+SCRS8                 ojAlgo-LP-dual-S      OPTIMAL               135.173625ms          
+SCSD1                 HiGHS                 OPTIMAL               2.674292ms            
+SCSD1                 ojAlgo-LP-dual-D      OPTIMAL               2.101291ms            
+SCSD1                 ojAlgo-LP-dual-S      OPTIMAL               4.356166ms            
+SCSD6                 HiGHS                 OPTIMAL               6.460166ms            
+SCSD6                 ojAlgo-LP-dual-D      OPTIMAL               16.255791ms           
+SCSD6                 ojAlgo-LP-dual-S      OPTIMAL               21.059708ms           
+SCSD8                 HiGHS                 OPTIMAL               39.889917ms           
+SCSD8                 ojAlgo-LP-dual-D      OPTIMAL               224.036709ms          
+SCSD8                 ojAlgo-LP-dual-S      OPTIMAL               234.830875ms          
+SCTAP1                HiGHS                 OPTIMAL               5.846542ms            
+SCTAP1                ojAlgo-LP-dual-D      OPTIMAL               5.399583ms            
+SCTAP1                ojAlgo-LP-dual-S      OPTIMAL               24.701ms              
+SCTAP2                HiGHS                 OPTIMAL               12.224792ms           
+SCTAP2                ojAlgo-LP-dual-D      OPTIMAL               86.202041ms           
+SCTAP2                ojAlgo-LP-dual-S      OPTIMAL               363.406ms             
+SCTAP3                HiGHS                 OPTIMAL               16.51ms               
+SCTAP3                ojAlgo-LP-dual-D      OPTIMAL               213.131125ms          
+SCTAP3                ojAlgo-LP-dual-S      OPTIMAL               691.894125ms          
+SEBA                  HiGHS                 OPTIMAL               4.218958ms            
+SEBA                  ojAlgo-LP-dual-D      OPTIMAL               33.682042ms           
+SEBA                  ojAlgo-LP-dual-S      OPTIMAL               90.370291ms           
+SHARE1B               HiGHS                 OPTIMAL               2.698208ms            
+SHARE1B               ojAlgo-LP-dual-D      OPTIMAL               2.356833ms            
+SHARE1B               ojAlgo-LP-dual-S      OPTIMAL               9.063833ms            
+SHARE2B               HiGHS                 OPTIMAL               1.576041ms            
+SHARE2B               ojAlgo-LP-dual-D      OPTIMAL               0.618833ms            
+SHARE2B               ojAlgo-LP-dual-S      OPTIMAL               3.057375ms            
+SHELL                 HiGHS                 OPTIMAL               12.01025ms            
+SHELL                 ojAlgo-LP-dual-D      OPTIMAL               14.907542ms           
+SHELL                 ojAlgo-LP-dual-S      OPTIMAL               77.342833ms           
+SHIP04L               HiGHS                 OPTIMAL               7.528167ms            
+SHIP04L               ojAlgo-LP-dual-D      OPTIMAL               13.604625ms           
+SHIP04L               ojAlgo-LP-dual-S      OPTIMAL               42.00775ms            
+SHIP04S               HiGHS                 OPTIMAL               5.026084ms            
+SHIP04S               ojAlgo-LP-dual-D      OPTIMAL               7.523041ms            
+SHIP04S               ojAlgo-LP-dual-S      OPTIMAL               24.024833ms           
+SHIP08L               HiGHS                 OPTIMAL               16.924625ms           
+SHIP08L               ojAlgo-LP-dual-D      OPTIMAL               31.888958ms           
+SHIP08L               ojAlgo-LP-dual-S      OPTIMAL               89.779459ms           
+SHIP08S               HiGHS                 OPTIMAL               9.018542ms            
+SHIP08S               ojAlgo-LP-dual-D      OPTIMAL               13.136667ms           
+SHIP08S               ojAlgo-LP-dual-S      OPTIMAL               35.265166ms           
+SHIP12L               HiGHS                 OPTIMAL               24.769792ms           
+SHIP12L               ojAlgo-LP-dual-D      OPTIMAL               68.186875ms           
+SHIP12L               ojAlgo-LP-dual-S      OPTIMAL               199.171625ms          
+SHIP12S               HiGHS                 OPTIMAL               10.748625ms           
+SHIP12S               ojAlgo-LP-dual-D      OPTIMAL               18.968958ms           
+SHIP12S               ojAlgo-LP-dual-S      OPTIMAL               59.195834ms           
+SIERRA                HiGHS                 OPTIMAL               14.244666ms           
+SIERRA                ojAlgo-LP-dual-D      OPTIMAL               36.371458ms           
+SIERRA                ojAlgo-LP-dual-S      OPTIMAL               305.54125ms           
+STAIR                 HiGHS                 OPTIMAL               14.412375ms           
+STAIR                 ojAlgo-LP-dual-D      OPTIMAL               27.217459ms           
+STAIR                 ojAlgo-LP-dual-S      OPTIMAL               117.652583ms          
+STANDATA              HiGHS                 OPTIMAL               4.234125ms            
+STANDATA              ojAlgo-LP-dual-D      OPTIMAL               2.082125ms            
+STANDATA              ojAlgo-LP-dual-S      OPTIMAL               8.27675ms             
+STANDGUB              HiGHS                 OPTIMAL               4.675375ms            
+STANDGUB              ojAlgo-LP-dual-D      OPTIMAL               2.13125ms             
+STANDGUB              ojAlgo-LP-dual-S      OPTIMAL               8.329ms               
+STANDMPS              HiGHS                 OPTIMAL               5.871917ms            
+STANDMPS              ojAlgo-LP-dual-D      OPTIMAL               5.098792ms            
+STANDMPS              ojAlgo-LP-dual-S      OPTIMAL               22.662ms              
+STOCFOR1              HiGHS                 OPTIMAL               1.190458ms            
+STOCFOR1              ojAlgo-LP-dual-D      OPTIMAL               0.385166ms            
+STOCFOR1              ojAlgo-LP-dual-S      OPTIMAL               1.810291ms            
+STOCFOR2              HiGHS                 OPTIMAL               27.170208ms           
+STOCFOR2              ojAlgo-LP-dual-D      OPTIMAL               2779.158292ms         
+STOCFOR2              ojAlgo-LP-dual-S      OPTIMAL               2021.268916ms         
+TRUSS                 HiGHS                 OPTIMAL               2765.660125ms         
+TRUSS                 ojAlgo-LP-dual-D      OPTIMAL               19721.4645ms          
+TRUSS                 ojAlgo-LP-dual-S      OPTIMAL               4796.611917ms         
+TUFF                  HiGHS                 OPTIMAL               8.317334ms            
+TUFF                  ojAlgo-LP-dual-D      OPTIMAL               15.23125ms            
+TUFF                  ojAlgo-LP-dual-S      OPTIMAL               59.073584ms           
+VTP-BASE              HiGHS                 OPTIMAL               1.0765ms              
+VTP-BASE              ojAlgo-LP-dual-D      OPTIMAL               0.294209ms            
+VTP-BASE              ojAlgo-LP-dual-S      OPTIMAL               1.013125ms            
+WOOD1P                HiGHS                 OPTIMAL               79.031459ms           
+WOOD1P                ojAlgo-LP-dual-D      OPTIMAL               93.013583ms           
+WOOD1P                ojAlgo-LP-dual-S      OPTIMAL               225.398375ms          
+WOODW                 HiGHS                 OPTIMAL               70.21575ms            
+WOODW                 ojAlgo-LP-dual-D      OPTIMAL               1905.048292ms         
+WOODW                 ojAlgo-LP-dual-S      OPTIMAL               631.637583ms          
