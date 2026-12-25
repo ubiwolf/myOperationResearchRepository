@@ -1,0 +1,42 @@
+#------------------------------------------------------------------------------#
+# Choco Solver for MiniZinc Challenge - Multi-stage build
+# Stage 1: Prepare Choco files with dependencies
+# Stage 2: Runtime image with minimal footprint
+#------------------------------------------------------------------------------#
+
+# Stage 1: Build/Prepare stage - gather Choco files
+FROM minizinc/mznc2026:latest AS builder
+
+# Extra arguments appended to fzn-choco.py invocation (e.g. "-lcg")
+ARG EXTRA_FZN_ARGS=""
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openjdk-25-jre-headless \
+    python3 \
+    vim \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY ./parsers/target/choco-solver-*-light.jar /choco/choco.jar
+
+# The jar installs itself as a MiniZinc solver in /choco (see parsers/src/main/minizinc/README.md)
+RUN java -jar /choco/choco.jar --install-minizinc /choco && \
+    mkdir -p /root/.minizinc && \
+    echo '{"mzn_solver_path": ["/choco"],' > /root/.minizinc/Preferences.json && \
+    echo '"tagDefaults": [["", "org.choco.choco"]]}' >> /root/.minizinc/Preferences.json && \
+    if [ -n "$EXTRA_FZN_ARGS" ]; then \
+      WRAPPER=$(ls /choco/choco-*/fzn-choco.sh) && \
+      echo '#!/bin/bash' > "$WRAPPER" && \
+      echo 'python3 "$(dirname "$0")/fzn-choco.py" "$@" "'"$EXTRA_FZN_ARGS"'"' >> "$WRAPPER"; \
+    fi
+
+# Stage 2: Runtime image - lean and efficient
+FROM minizinc/mznc2026:latest
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openjdk-25-jre-headless \
+    python3 \
+    vim \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /choco /choco
+COPY --from=builder /root/.minizinc /root/.minizinc

@@ -1,0 +1,19 @@
+{
+  "id": "org.choco.choco",
+  "name": "Choco-solver",
+  "description": "Choco FlatZinc executable",
+  "version": "6.0.5",
+  "mznlib": "mzn_lib/",
+  "executable": "fzn-choco.sh",
+  "tags": ["cp","int"],
+  "stdFlags": ["-a","-f","-n","-p","-r","-s","-t","--cp-profiler"],
+  "extraFlags": [
+    ["-lcg", "Use LCG", "bool", "false"]
+  ],
+  "supportsMzn": false,
+  "supportsFzn": true,
+  "needsSolns2Out": true,
+  "needsMznExecutable": false,
+  "needsStdlibDir": false,
+  "isGUIApplication": false
+}
